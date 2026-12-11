@@ -1,0 +1,167 @@
+{
+  "version": "7",
+  "dialect": "sqlite",
+  "entries": [
+    {
+      "idx": 0,
+      "version": "6",
+      "when": 1796412248622,
+      "tag": "0001_initial",
+      "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "6",
+      "when": 1796412248622,
+      "tag": "0002_rci_real_store_tables",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "6",
+      "when": 1796412907363,
+      "tag": "0003_boletos_accounts_and_password_resets",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "6",
+      "when": 1796413208373,
+      "tag": "0004_office_users_sessions_invites_and_access_codes",
+      "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "6",
+      "when": 1796417339832,
+      "tag": "0005_rede_arvore_indicacoes_e_comissoes",
+      "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "6",
+      "when": 1796419207916,
+      "tag": "0006_cobrancas_automaticas_pix_e_parcelas",
+      "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "6",
+      "when": 1796419541653,
+      "tag": "0007_cobrancas_sem_boleto_forma_de_pagamento_pix_ou_cartao",
+      "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "6",
+      "when": 1796420509820,
+      "tag": "0008_consultores_kits_e_lojas_proprias",
+      "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "6",
+      "when": 1796420961777,
+      "tag": "0009_solicitacoes_de_moderador_aprovacao_dos_donos",
+      "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "6",
+      "when": 1796427099743,
+      "tag": "0010_apostila_pdf_guardado_no_site",
+      "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "6",
+      "when": 1796437831081,
+      "tag": "0011_remove_moderators_keep_owners_consultants_affiliates",
+      "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "6",
+      "when": 1796440643329,
+      "tag": "0012_store_link_clicks",
+      "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "6",
+      "when": 1796440904515,
+      "tag": "0013_trilha_de_boas_vindas_progresso_salvo",
+      "breakpoints": true
+    },
+    {
+      "idx": 13,
+      "version": "6",
+      "when": 1796443260551,
+      "tag": "0014_progresso_dos_cursos_por_aluno",
+      "breakpoints": true
+    },
+    {
+      "idx": 14,
+      "version": "6",
+      "when": 1796444467060,
+      "tag": "0015_perfil_afiliado_no_cadastro",
+      "breakpoints": true
+    },
+    {
+      "idx": 15,
+      "version": "6",
+      "when": 1796445386448,
+      "tag": "0016_vendas_com_data_e_item_e_comissoes_a_receber_recebida_cancelada",
+      "breakpoints": true
+    },
+    {
+      "idx": 16,
+      "version": "6",
+      "when": 1796446730549,
+      "tag": "0017_indicacoes_de_negocios_b2b",
+      "breakpoints": true
+    },
+    {
+      "idx": 17,
+      "version": "6",
+      "when": 1796447933337,
+      "tag": "0018_atendimentos_da_central_de_ajuda",
+      "breakpoints": true
+    },
+    {
+      "idx": 18,
+      "version": "6",
+      "when": 1796448182066,
+      "tag": "0019_venda_de_contrato_b2b_vinculada_a_indicacao_de_negocio",
+      "breakpoints": true
+    },
+    {
+      "idx": 19,
+      "version": "6",
+      "when": 1796449998748,
+      "tag": "0020_codigos_de_acompanhamento_de_atendimento",
+      "breakpoints": true
+    },
+    {
+      "idx": 20,
+      "version": "6",
+      "when": 1796450449918,
+      "tag": "0021_historico_de_acompanhamento_e_respostas_por_email",
+      "breakpoints": true
+    },
+    {
+      "idx": 21,
+      "version": "6",
+      "when": 1796450710044,
+      "tag": "0022_historico_de_status_dos_orcamentos",
+      "breakpoints": true
+    },
+    {
+      "idx": 22,
+      "version": "6",
+      "when": 1797012598925,
+      "tag": "0023_pontos_do_produto_e_email_de_confirmacao_do_cadastro",
+      "breakpoints": true
+    }
+  ]
+}

@@ -1,0 +1,19 @@
+{
+  "buildCommand": "npm run build",
+  "outputDirectory": "client/dist",
+  "functions": {
+    "api/actions.ts": {
+      "maxDuration": 60,
+      "includeFiles": "{drizzle/**,client/src/**,server/src/**,client/index.html,client/tsconfig.json,server/tsconfig.json,tsconfig.base.json}"
+    },
+    "api/files.ts": {
+      "maxDuration": 60
+    }
+  },
+  "rewrites": [
+    {
+      "source": "/((?!api/).*)",
+      "destination": "/index.html"
+    }
+  ]
+}

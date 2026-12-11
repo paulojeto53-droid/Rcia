@@ -1,0 +1,12 @@
+{
+  "name": "@space/privileged",
+  "private": true,
+  "type": "module",
+  "version": "1.0.0",
+  "exports": {
+    ".": "./index.ts"
+  },
+  "dependencies": {
+    "@hatch/space-sdk": "file:../space-sdk"
+  }
+}

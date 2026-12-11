@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="theme-color" content="#0c2e1a" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0a120d" media="(prefers-color-scheme: dark)" />
+    <meta name="description" content="RCI — Rede de Consumo Inteligente: loja, cadastro, conta e Escritório em um só aplicativo." />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="RCI" />
+    <meta name="application-name" content="RCI" />
+    <!-- Empty inline icon: stops the browser fetching /favicon.ico, which
+         lives outside the space's routes and fails auth. -->
+    <link rel="icon" href="data:," />
+    <!-- As fontes (Manrope e Bricolage Grotesque) são hospedadas no próprio
+         site, em client/src/assets/fonts, e carregadas sem bloquear a tela
+         por client/src/fonts.ts. Antes elas vinham de um <link> para o
+         Google Fonts: folha de estilo externa bloqueia a primeira pintura,
+         e numa conexão lenta o site ficava em tela branca até ela responder
+         (ou desistir). -->
+    <title>RCI — Rede de Consumo Inteligente</title>
+    <script src="./src/main.tsx" type="module"></script>
+  </head>
+  <body>
+    <div data-generated-space-root="">
+      <!-- Tela de abertura desenhada no próprio HTML: aparece na hora,
+           antes de qualquer código baixar, no lugar da tela branca. O
+           aplicativo substitui este conteúdo assim que abre. Se o código
+           não chegar (conexão muito lenta ou interrompida), o aviso abaixo
+           do script oferece tocar para tentar de novo. -->
+      <div
+        id="rci-boot"
+        style="min-height: 100dvh; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; padding: 24px; text-align: center; background: #0c2e1a; color: #ffffff; font-family: system-ui, sans-serif;"
+      >
+        <p style="margin: 0; font-size: 34px; font-weight: 800; letter-spacing: 0.04em;">
+          RCI
+        </p>
+        <p style="margin: 0; font-size: 15px; opacity: 0.85;">
+          Rede de Consumo Inteligente
+        </p>
+        <p id="rci-boot-msg" style="margin: 10px 0 0; font-size: 15px;">
+          Carregando…
+        </p>
+      </div>
+    </div>
+    <script>
+      // Rede de segurança da abertura. O aplicativo marca window.__rciBooted
+      // assim que o código roda (main.tsx). Se isso não acontecer — pacote
+      // que não baixou, erro de script antes da montagem, promessa que
+      // nunca resolve — esta tela NUNCA fica presa no "Carregando…":
+      // qualquer erro de script antecipa o aviso, e em 10 segundos sem
+      // abrir ela troca a mensagem por uma explicação com botão de tentar
+      // de novo. O botão recarrega com um parâmetro novo na URL, para o
+      // aparelho não reaproveitar uma cópia quebrada guardada em cache.
+      (function () {
+        var shown = false;
+        function showBootHelp() {
+          if (shown || window.__rciBooted) return;
+          shown = true;
+          var msg = document.getElementById("rci-boot-msg");
+          var boot = document.getElementById("rci-boot");
+          if (!msg || !boot) return;
+          msg.textContent =
+            "Está demorando mais que o normal. Confira sua internet e toque no botão para tentar de novo.";
+          var btn = document.createElement("button");
+          btn.type = "button";
+          btn.textContent = "Tentar de novo";
+          btn.setAttribute(
+            "style",
+            "margin-top: 8px; min-height: 44px; padding: 10px 22px; border: 0; border-radius: 10px; background: #d9a514; color: #12240f; font-size: 15px; font-weight: 700; cursor: pointer;",
+          );
+          btn.addEventListener("click", function () {
+            var url = new URL(window.location.href);
+            url.searchParams.set("rci_retry", String(Date.now()));
+            window.location.replace(url.toString());
+          });
+          boot.appendChild(btn);
+        }
+        window.__rciShowBootHelp = showBootHelp;
+        window.addEventListener("error", function () {
+          if (!window.__rciBooted) showBootHelp();
+        });
+        window.addEventListener("unhandledrejection", function () {
+          if (!window.__rciBooted) showBootHelp();
+        });
+        window.__rciBootTimer = setTimeout(showBootHelp, 10000);
+      })();
+    </script>
+  </body>
+</html>
