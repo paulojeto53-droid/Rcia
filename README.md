@@ -72,3 +72,17 @@ publicado”.
     npm run build
 
 Para testar as funções `api/` com o caminho completo, use `vercel dev`.
+
+## Publicação atual (dez/2026)
+
+O site está publicado na Vercel em https://rcia.vercel.app (projeto
+`rcia`), com o banco real e o PDF da apostila no Blob privado. Como a
+integração Git da Vercel não conseguiu ler este repositório
+(`git_info_fail`), o deploy foi feito direto dos arquivos do projeto:
+o servidor viaja compilado e comprimido
+(`server-bundle.js.gz.b64.part*`, aberto na primeira chamada pelas
+rotas `api/actions` e `api/files` do deploy) e os arquivos grandes do
+cliente viajam empacotados (`.gz.b64` / `.b64.part*`), remontados por
+`scripts/restore-assets.mjs` antes da compilação. Este repositório
+continua sendo o código-fonte completo e legível do site; para
+atualizar o site publicado, repita o deploy direto a partir dele.
