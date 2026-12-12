@@ -212,11 +212,17 @@ export async function withActionContext<T>(
 }
 
 function fileUrlSecret(): string {
-  return (
-    process.env.FILE_URL_SECRET ||
-    process.env.BLOB_READ_WRITE_TOKEN ||
-    "rci-local-development-only"
-  );
+  const secret =
+    process.env.FILE_URL_SECRET || process.env.BLOB_READ_WRITE_TOKEN || "";
+  if (secret) return secret;
+  // Em produção, sem segredo de assinatura, falha fechado: nenhum
+  // endereço de arquivo é assinado nem aceito com valor conhecido.
+  if (process.env.VERCEL) {
+    throw new Error(
+      "FILE_URL_SECRET não cadastrado: endereços de arquivo desativados até cadastrar a variável e redeployar.",
+    );
+  }
+  return "rci-local-development-only";
 }
 
 function signedFileUrl(key: string): string {
@@ -243,7 +249,13 @@ export function verifySignedFileUrl(
   if (!key || !Number.isFinite(exp) || exp < Math.floor(Date.now() / 1000)) {
     return false;
   }
-  const expected = createHmac("sha256", fileUrlSecret())
+  let secret: string;
+  try {
+    secret = fileUrlSecret();
+  } catch {
+    return false;
+  }
+  const expected = createHmac("sha256", secret)
     .update(key + "." + exp)
     .digest("hex");
   const a = Buffer.from(sig);
