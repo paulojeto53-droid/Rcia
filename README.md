@@ -34,11 +34,17 @@ Site completo da RCI publicado a partir do projeto do Muse:
    `BLOB_READ_WRITE_TOKEN` e/ou `BLOB_STORE_ID`; é nele que ficam o banco
    e os arquivos enviados.
 3. Cadastre `FILE_URL_SECRET` com um valor longo e aleatório.
-4. Para os e-mails automáticos saírem do e-mail oficial, cadastre também
-   `GMAIL_SENDER`, `GMAIL_CLIENT_ID`, `GMAIL_CLIENT_SECRET` e
-   `GMAIL_REFRESH_TOKEN` (Gmail API da conta oficial). Sem essas variáveis
-   o site não inventa envio: registra a falha com o motivo, sem usar
-   outra conta.
+4. Para os e-mails automáticos, cadastre `GMAIL_SENDER` (o e-mail
+   oficial) e UM canal de envio, nesta ordem de prioridade:
+   `BREVO_API_KEY` (Brevo, com o e-mail oficial verificado como
+   remetente), `MAILJET_API_KEY` + `MAILJET_SECRET_KEY` (Mailjet, idem),
+   `AGENTMAIL_API_KEY` + `AGENTMAIL_INBOX_ID` (AgentMail verificado),
+   `GMAIL_CLIENT_ID` + `GMAIL_CLIENT_SECRET` + `GMAIL_REFRESH_TOKEN`
+   (Gmail API da conta oficial), `EMAIL_RELAY_SECRET` (fila de envio
+   pelo Gmail oficial via Muse, rota /api/email-relay) ou
+   `FORMSUBMIT_ALIAS` + `EMAIL_RELAY_ORIGIN` (relay FormSubmit ligado
+   ao e-mail oficial). Sem nenhum canal o site não
+   inventa envio: registra a falha com o motivo, sem usar outra conta.
 5. Deploy. As funções `api/actions.ts` e `api/files.ts` viram as rotas
    `/api/actions` e `/api/files`. Toda a interface chama `/api/actions`.
 
@@ -59,12 +65,25 @@ Site completo da RCI publicado a partir do projeto do Muse:
 No Muse, quem envia é uma tarefa do agente pelo Gmail oficial. Fora do
 Muse, cada pedido de e-mail carrega uma linha estruturada
 (`RCI_PORTABLE_EMAIL_BASE64`) com remetente, destinatário, assunto, corpo
-e a ação de registro do resultado. O adaptador envia pela Gmail API
-somente se `GMAIL_SENDER` for exatamente o e-mail oficial configurado no
-site, tenta até 3 vezes e registra enviado/falhou na mesma linha que as
-telas acompanham. Sem as variáveis `GMAIL_*`, a falha é registrada com o
-motivo “conta oficial ainda não está conectada ao Gmail neste site
-publicado”.
+e a ação de registro do resultado. O adaptador envia pelo primeiro canal
+configurado — Brevo (`BREVO_API_KEY`), Mailjet (`MAILJET_API_KEY` +
+`MAILJET_SECRET_KEY`), AgentMail (`AGENTMAIL_API_KEY` +
+`AGENTMAIL_INBOX_ID`), Gmail API (`GMAIL_*`, somente se
+`GMAIL_SENDER` for exatamente o e-mail oficial configurado no site),
+fila do Gmail oficial (`EMAIL_RELAY_SECRET`: o e-mail entra numa fila
+no banco e um processo do Muse envia da caixa oficial pelo Gmail
+conectado, confirmando pela rota protegida /api/email-relay) ou relay
+FormSubmit (`FORMSUBMIT_ALIAS` + `EMAIL_RELAY_ORIGIN`) — tenta até 3
+vezes e registra enviado/falhou, com o canal usado, na mesma linha que
+as telas acompanham. Sem nenhum canal configurado, a falha é registrada
+com o motivo, sem inventar envio. No site publicado (rcia.vercel.app) o
+canal ativo é a fila do Gmail oficial: o remetente é o próprio e-mail
+oficial, sem depender dos segredos OAuth `GMAIL_*`. A conta AgentMail
+rci-oficial@agentmail.to já existe (criada com o e-mail oficial, sem
+senha); quando o código de verificação que chegou na caixa oficial for
+confirmado, os envios passam a sair direto pelo AgentMail, sem mudar
+código. O relay FormSubmit foi testado e recusado (403) a partir das
+funções da Vercel, por isso não é o canal ativo.
 
 ## Desenvolvimento local
 
@@ -78,11 +97,24 @@ Para testar as funções `api/` com o caminho completo, use `vercel dev`.
 O site está publicado na Vercel em https://rcia.vercel.app (projeto
 `rcia`), com o banco real e o PDF da apostila no Blob privado. Como a
 integração Git da Vercel não conseguiu ler este repositório
-(`git_info_fail`), o deploy foi feito direto dos arquivos do projeto:
-o servidor viaja compilado e comprimido
-(`server-bundle.js.gz.b64.part*`, aberto na primeira chamada pelas
-rotas `api/actions` e `api/files` do deploy) e os arquivos grandes do
-cliente viajam empacotados (`.gz.b64` / `.b64.part*`), remontados por
-`scripts/restore-assets.mjs` antes da compilação. Este repositório
-continua sendo o código-fonte completo e legível do site; para
-atualizar o site publicado, repita o deploy direto a partir dele.
+(`git_info_fail`), o deploy é feito direto dos arquivos do projeto
+(upload arquivo a arquivo pela API da Vercel, com os arquivos grandes
+empacotados em partes e o servidor compilado em `server-bundle/`, sem
+a rota temporária de semeadura). Este repositório continua sendo o
+código-fonte completo e legível do site; para atualizar o site
+publicado, repita o deploy direto a partir dele.
+
+E-mails automáticos no site publicado: o canal ativo é a fila do Gmail
+oficial (`EMAIL_RELAY_SECRET` na Vercel; um processo do Muse busca a
+fila em `/api/email-relay`, envia da caixa oficial
+rededeconsumointeligenterci@gmail.com pelo Gmail conectado e registra
+o resultado). O remetente é o próprio e-mail oficial, sem os segredos
+OAuth `GMAIL_*`. A conta gratuita AgentMail rci-oficial@agentmail.to já
+foi criada com o e-mail oficial (sem senha) e a chave está nas
+variáveis da Vercel; falta confirmar o código de verificação que
+chegou na caixa oficial — depois disso os envios saem direto pelo
+AgentMail. O relay FormSubmit foi ativado e testado, mas recusa envios
+vindos das funções da Vercel (403), por isso não é o canal ativo.
+Para o remetente ser o e-mail oficial sem o Muse no caminho, cadastre
+uma chave Brevo/Mailjet com o e-mail oficial verificado como remetente
+ou as variáveis `GMAIL_*`, e faça redeploy.

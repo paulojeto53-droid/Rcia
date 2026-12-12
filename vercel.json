@@ -4,11 +4,10 @@
   "functions": {
     "api/actions.ts": {
       "maxDuration": 60,
-      "includeFiles": "server-bundle.js.gz.b64.part*"
+      "includeFiles": "{drizzle/**,client/src/**,server/src/**,client/index.html,client/tsconfig.json,server/tsconfig.json,tsconfig.base.json}"
     },
     "api/files.ts": {
-      "maxDuration": 60,
-      "includeFiles": "server-bundle.js.gz.b64.part*"
+      "maxDuration": 60
     }
   },
   "rewrites": [

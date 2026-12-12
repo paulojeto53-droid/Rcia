@@ -1,20 +1,29 @@
-// No GitHub, a logo e as fontes vão como texto .b64 (o envio de
-// arquivos do repositório é só de texto). Antes de compilar, este
-// script devolve os arquivos binários originais, byte a byte. No
-// pacote .zip do Escritório os binários já vão prontos e nada acontece.
-//
-// Também aceita as formas empacotadas usadas no deploy direto para a
-// Vercel (arquivos grandes viajam em pedaços menores):
-// - "arquivo.gz.b64": gzip em base64 do arquivo original;
-// - "arquivo.b64.part1", "arquivo.b64.part2", ...: o .b64 dividido
-//   em partes, remontado e decodificado aqui.
+// Antes de compilar, devolve os arquivos originais, byte a byte, a
+// partir das formas empacotadas em texto:
+// - "<arquivo>.b64": binário (logo, fontes) em base64 — é assim que eles
+//   vão no GitHub, cujo envio de arquivos é só de texto.
+// - "<arquivo>.gz.b64": arquivo grande comprimido e em base64.
+// - "<arquivo>.gz.b64.partNNN" / "<arquivo>.b64.partNNN": o mesmo,
+//   fatiado em partes, para o deploy direto de arquivos com limite de
+//   tamanho por arquivo (o site publicado na Vercel).
+// No pacote .zip do Escritório os arquivos já vão prontos e nada
+// acontece. Só mexe dentro de client/src, server/src, server-adapter,
+// api, drizzle, packages e scripts — nunca em node_modules nem dist.
 import { readdir, readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { gunzipSync } from "node:zlib";
 
-const SKIP = new Set(["node_modules", ".git", "dist", ".data", ".vercel"]);
+const ROOTS = [
+  "client/src",
+  "server/src",
+  "server-adapter",
+  "api",
+  "drizzle",
+  "packages",
+  "scripts",
+];
 
-async function walk(dir, found) {
+async function collect(dir, out) {
   let entries;
   try {
     entries = await readdir(dir, { withFileTypes: true });
@@ -22,45 +31,52 @@ async function walk(dir, found) {
     return;
   }
   for (const entry of entries) {
-    if (entry.isDirectory() && SKIP.has(entry.name)) continue;
     const full = join(dir, entry.name);
-    if (entry.isDirectory()) await walk(full, found);
-    else if (entry.isFile()) found.push(full);
+    if (entry.isDirectory()) await collect(full, out);
+    else if (entry.isFile()) out.push(full);
   }
 }
 
 const files = [];
-await walk(process.cwd(), files);
+for (const root of ROOTS) await collect(join(process.cwd(), root), files);
 
-const parts = new Map();
-for (const full of files) {
-  const partMatch = full.match(/^(.*\.b64)\.part(\d+)$/);
-  if (partMatch) {
-    const list = parts.get(partMatch[1]) ?? [];
-    list.push({ index: Number(partMatch[2]), full });
-    parts.set(partMatch[1], list);
+// 1) Junta as partes: "x.gz.b64.part000" + "x.gz.b64.part001" -> "x.gz.b64".
+const partGroups = new Map();
+for (const file of files) {
+  const match = file.match(/^(.*)\.part\d+$/);
+  if (match) {
+    const base = match[1];
+    if (!partGroups.has(base)) partGroups.set(base, []);
+    partGroups.get(base).push(file);
   }
 }
-for (const [base, list] of parts) {
-  list.sort((a, b) => a.index - b.index);
-  let encoded = "";
-  for (const part of list) encoded += await readFile(part.full, "utf8");
-  await writeFile(
-    base.slice(0, -".b64".length),
-    Buffer.from(encoded.replace(/\s+/g, ""), "base64"),
-  );
+for (const [base, parts] of partGroups) {
+  parts.sort();
+  let joined = "";
+  for (const part of parts) joined += await readFile(part, "utf8");
+  await writeFile(base, joined);
+  files.push(base);
 }
 
-for (const full of files) {
-  if (full.endsWith(".gz.b64")) {
-    const encoded = await readFile(full, "utf8");
-    const gz = Buffer.from(encoded.replace(/\s+/g, ""), "base64");
-    await writeFile(full.slice(0, -".gz.b64".length), gunzipSync(gz));
-  } else if (full.endsWith(".b64")) {
-    const encoded = await readFile(full, "utf8");
-    await writeFile(
-      full.slice(0, -".b64".length),
+// 2) Desempacota ".gz.b64" (comprimido) e ".b64" (só base64). Duas
+// passadas: um ".woff2.b64" que viajou empacotado só aparece na
+// primeira passada e é decodificado na segunda.
+for (let pass = 0; pass < 2; pass++) {
+  const current = [];
+  for (const root of ROOTS) await collect(join(process.cwd(), root), current);
+  for (const file of current) {
+  if (file.endsWith(".gz.b64")) {
+    const encoded = await readFile(file, "utf8");
+    const bytes = gunzipSync(
       Buffer.from(encoded.replace(/\s+/g, ""), "base64"),
     );
+    await writeFile(file.slice(0, -".gz.b64".length), bytes);
+  } else if (file.endsWith(".b64") && !/\.part\d+$/.test(file)) {
+    const encoded = await readFile(file, "utf8");
+    await writeFile(
+      file.slice(0, -".b64".length),
+      Buffer.from(encoded.replace(/\s+/g, ""), "base64"),
+    );
+  }
   }
 }
