@@ -1,0 +1,34 @@
+plugins {
+    id 'com.android.application'
+}
+
+android {
+    namespace 'com.brabo.livestudio'
+    compileSdk 34
+
+    defaultConfig {
+        applicationId 'com.brabo.livestudio'
+        minSdk 26
+        targetSdk 34
+        versionCode 1
+        versionName '1.0'
+    }
+
+    buildTypes {
+        debug {
+            // APK debug já sai assinado com a chave de debug: instala direto no celular.
+        }
+        release {
+            minifyEnabled false
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
+
+// Sem dependências externas: só o Android puro. App leve e rápido de compilar.
+dependencies {
+}
