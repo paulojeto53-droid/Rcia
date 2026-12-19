@@ -1,4 +1,4 @@
-import { secTitleCls, chipStrongCls, heroBtnCls, leadCls, boldTitleCls, dimTextCls, dimText3Cls } from "./lib";
+import { secTitleCls, chipStrongCls, heroBtnCls, leadCls, boldTitleCls, dimTextCls, dimText3Cls, dimMt3Cls } from "./lib";
 import {
   ArrowRight,
   Check,
@@ -350,7 +350,7 @@ export function SejaConsultor({
             </article>
           ))}
         </div>
-        <p className="mt-3 text-sm text-[var(--dim)]">
+        <p className={dimMt3Cls}>
           O botão leva ao cadastro: é lá, na primeira etapa, que você marca o
           perfil escolhido. Dá para ler tudo com calma antes — o cadastro só
           vale quando você confirma na última etapa.
@@ -424,7 +424,7 @@ export function SejaConsultor({
             </div>
           ))}
         </div>
-        <p className="mt-3 text-sm text-[var(--dim)]">
+        <p className={dimMt3Cls}>
           Nos três perfis, quem conclui um curso paga só a emissão do diploma,
           no valor cadastrado pela RCI — o curso em si é gratuito para todo
           mundo.

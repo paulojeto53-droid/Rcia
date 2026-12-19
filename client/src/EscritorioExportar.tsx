@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { api } from "./api";
-import { officeToken, lgTitleCls, xl2TitleCls } from "./lib";
+import { officeToken, lgTitleCls, xl2TitleCls, dimMt1Cls, dimMt2Cls, dimSmCls } from "./lib";
 import { base64ToBytes, buildZipBlob, type ZipEntry } from "./zipStore";
 import { cardCls, ghostBtn, primaryBtn } from "./Escritorio";
 
@@ -94,7 +94,7 @@ export function ExportSection() {
       <div className={`${cardCls} mt-4`}>
         <h3 className={lgTitleCls}>Baixar o pacote</h3>
         {manifest.isPending && (
-          <p role="status" className="mt-2 text-sm text-[var(--dim)]">Lendo a lista de arquivos do projeto…</p>
+          <p role="status" className={dimMt2Cls}>Lendo a lista de arquivos do projeto…</p>
         )}
         {manifest.isError && (
           <div className="mt-2">
@@ -125,7 +125,7 @@ export function ExportSection() {
               <button type="button" className={primaryBtn} disabled={busy} onClick={() => void download()}>
                 {busy ? "Preparando o pacote…" : "Baixar o projeto (.zip)"}
               </button>
-              {progress && <p role="status" className="text-sm text-[var(--dim)]">{progress}</p>}
+              {progress && <p role="status" className={dimSmCls}>{progress}</p>}
               {done && !busy && (
                 <p role="status" className="text-sm font-semibold text-[var(--ok)]">
                   Pacote baixado. Agora é só enviar ao GitHub (passo 2).
@@ -150,7 +150,7 @@ export function ExportSection() {
 
       <div className={`${cardCls} mt-4`}>
         <h3 className={lgTitleCls}>Variáveis de ambiente</h3>
-        <p className="mt-1 text-sm text-[var(--dim)]">
+        <p className={dimMt1Cls}>
           Os mesmos nomes estão no .env.example do pacote. Cadastre os valores na Vercel —
           nenhum valor real entra no código.
         </p>

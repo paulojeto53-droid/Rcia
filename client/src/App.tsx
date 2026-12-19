@@ -15,7 +15,7 @@ X,
 } from "lucide-react";
 import { api } from "./api";
 import type { Actions } from "../../server/src/actions";
-import { APP_CART_KEY, APP_INSTALL_KEY, APP_VIEW_KEY, brl, formatCpfInput, formatPhoneInput, loadAppState, saveAppState, whatsappLink, alertDangerCls, outlineBtnCls, heroBtnCls, lgTitleCls, dimTextCls, dimText3Cls, xlExtraCls } from "./lib";
+import { APP_CART_KEY, APP_INSTALL_KEY, APP_VIEW_KEY, brl, formatCpfInput, formatPhoneInput, loadAppState, saveAppState, whatsappLink, alertDangerCls, outlineBtnCls, heroBtnCls, lgTitleCls, dimTextCls, dimText3Cls, xlExtraCls, dimMt1Cls, dimMt2Cls, dimMt3Cls, boldSmCls, inputSharedCls, dimSmCls } from "./lib";
 import { Loja, type Product } from "./Loja";
 
 // O pagamento Pix (que desenha o QR Code) só carrega quando uma compra
@@ -86,7 +86,7 @@ function ViewLoading() {
   return (
     <div className="mx-auto max-w-6xl px-4 py-16 text-center" role="status">
       <p className={lgTitleCls}>Carregando…</p>
-      <p className="mt-1 text-sm text-[var(--dim)]">Só um instante, a tela já abre.</p>
+      <p className={dimMt1Cls}>Só um instante, a tela já abre.</p>
     </div>
   );
 }
@@ -143,7 +143,7 @@ const NEEDS = [
 ];
 
 const inputCls =
-  "mt-1 w-full border border-[var(--border)] bg-[var(--surface)] px-3 py-2.5 text-[var(--text)]";
+  inputSharedCls;
 const labelCls = "block text-sm font-semibold text-[var(--text)]";
 
 /* Organização em dois lados, sempre visível no topo (base Atomy):
@@ -183,6 +183,33 @@ function deepLinkStoreSlug(): string {
 
 function initialView(): View {
   if (deepLinkStoreSlug()) return "consultores";
+  // Link de indicação (?ref=CÓDIGO): quem abre cai direto no Cadastro,
+  // com o código de quem indicou já preenchido — é para isso que o link
+  // de indicação de cada pessoa existe.
+  try {
+    const params = new URLSearchParams(window.location.search);
+    const ref = params.get("ref") ?? params.get("indicador") ?? params.get("codigo");
+    if (ref && ref.trim()) return "cadastro";
+  } catch {
+    // Sem endereço legível, segue o caminho normal abaixo.
+  }
+  // Endereço direto das páginas oficiais no site público — é o link que
+  // vai na ficha da Google Play Store (Política de Privacidade) e o que
+  // qualquer pessoa pode abrir e compartilhar:
+  //   https://rcia.vercel.app/privacidade
+  //   https://rcia.vercel.app/?pagina=privacidade
+  try {
+    const path = window.location.pathname.replace(/\/+$/, "").toLowerCase();
+    const pageParam = (new URLSearchParams(window.location.search).get("pagina") ?? "")
+      .trim()
+      .toLowerCase();
+    const direct = path === "/privacidade" || path === "/politica-de-privacidade"
+      ? "privacidade"
+      : pageParam;
+    if (VIEWS.includes(direct as View)) return direct as View;
+  } catch {
+    // Sem endereço legível, abre na Loja como sempre.
+  }
   const saved = loadAppState<string>(APP_VIEW_KEY, "loja");
   return VIEWS.includes(saved as View) ? (saved as View) : "loja";
 }
@@ -470,8 +497,8 @@ export function App() {
               <Download size={18} aria-hidden="true" />
             </span>
             <div className="min-w-0 flex-1">
-              <p className="text-sm font-bold text-[var(--text)]">Use a RCI como aplicativo</p>
-              <p className="text-sm text-[var(--dim)]">
+              <p className={boldSmCls}>Use a RCI como aplicativo</p>
+              <p className={dimSmCls}>
                 No menu do navegador, toque em “Adicionar à tela inicial”. A RCI
                 abre direto da tela do seu telefone, na aba onde você parou, com
                 seu carrinho guardado.
@@ -598,7 +625,7 @@ export function App() {
               consultores. Compras protegidas pelo Código de Defesa do
               Consumidor.
             </p>
-            <p className="mt-3 text-sm text-[var(--dim)]">
+            <p className={dimMt3Cls}>
               Pagamentos por <strong className="text-[var(--text)]">Pix</strong> e{" "}
               <strong className="text-[var(--text)]">cartão</strong> — a RCI não
               trabalha com boleto.
@@ -983,7 +1010,7 @@ function CartDialog({
                   <li key={i.id} className="flex items-center gap-3 py-3">
                     <div className="flex-1">
                       <p className="font-bold text-[var(--text)]">{i.name}</p>
-                      <p className="text-sm text-[var(--dim)]">{brl.format(i.priceCents / 100)} cada</p>
+                      <p className={dimSmCls}>{brl.format(i.priceCents / 100)} cada</p>
                     </div>
                     <div className="flex items-center gap-1">
                       <button type="button" aria-label={`Diminuir quantidade de ${i.name}`} onClick={() => onQty(i.id, i.qty - 1)} className="border border-[var(--border)] px-3 py-1 font-bold text-[var(--text)]">
@@ -1240,7 +1267,7 @@ function CheckoutDialog({
               <strong>Minha conta</strong>, entrando com o e-mail da compra.
             </p>
             {result.paymentMethod === "pix" && result.pixPayload ? (
-              <Suspense fallback={<p className="mt-3 text-sm text-[var(--dim)]">Carregando o pagamento Pix…</p>}>
+              <Suspense fallback={<p className={dimMt3Cls}>Carregando o pagamento Pix…</p>}>
                 <PixPayment payload={result.pixPayload} payerName={buyerName} amountCents={result.amountCents} />
               </Suspense>
             ) : result.paymentMethod === "pix" ? (
@@ -1258,7 +1285,7 @@ function CheckoutDialog({
               </p>
             )}
             <ChargeEmailStatusLine chargeId={result.chargeId} emailQueued={result.emailQueued} />
-            <p className="mt-3 text-sm text-[var(--dim)]">
+            <p className={dimMt3Cls}>
               A RCI confirma o recebimento e combina a entrega ou a retirada
               com você. Seus direitos de troca e arrependimento em até 7 dias
               estão na página Trocas e devoluções.
@@ -1277,7 +1304,7 @@ function CheckoutDialog({
                   <p className="flex-1 text-sm font-semibold text-[var(--text)]">
                     {i.qty}× {i.name}
                   </p>
-                  <p className="text-sm font-bold text-[var(--text)]">
+                  <p className={boldSmCls}>
                     {brl.format((i.priceCents * i.qty) / 100)}
                   </p>
                 </li>
@@ -1327,7 +1354,7 @@ function CheckoutDialog({
                 <h3 className="font-display text-base font-bold text-[var(--text)]">
                   Passo 3 — Pagamento
                 </h3>
-                <p className="text-sm text-[var(--dim)]">
+                <p className={dimSmCls}>
                   Compra de <strong className="text-[var(--text)]">{brl.format(total / 100)}</strong>{" "}
                   para <strong className="text-[var(--text)]">{buyerName.trim()}</strong> (
                   {buyerEmail.trim()}).{" "}
@@ -1529,7 +1556,7 @@ function QuoteDialog({
                       <p className="flex-1 text-sm font-semibold text-[var(--text)]">
                         {i.qty}× {i.name}
                       </p>
-                      <p className="text-sm font-bold text-[var(--text)]">
+                      <p className={boldSmCls}>
                         {brl.format((i.priceCents * i.qty) / 100)}
                       </p>
                     </li>
@@ -1538,7 +1565,7 @@ function QuoteDialog({
                 <p className="mt-2 text-right font-display text-lg font-extrabold text-[var(--text)]">
                   Total estimado: {brl.format(sent.totalCents / 100)}
                 </p>
-                <p className="mt-1 text-sm text-[var(--dim)]">
+                <p className={dimMt1Cls}>
                   Os preços foram conferidos na loja no momento do envio. O
                   orçamento em si não é uma cobrança: nenhuma cobrança foi
                   gerada agora — a RCI confirma os valores e as condições
@@ -1547,7 +1574,7 @@ function QuoteDialog({
                 </p>
               </>
             ) : (
-              <p className="mt-3 text-sm text-[var(--dim)]">
+              <p className={dimMt3Cls}>
                 Este é um orçamento geral, sem produtos do carrinho: a RCI
                 monta a proposta a partir da sua necessidade e responde pelo
                 telefone informado. Nenhuma cobrança foi gerada agora.
@@ -1561,7 +1588,7 @@ function QuoteDialog({
           </div>
         ) : (
           <>
-        <p className="mt-2 text-sm text-[var(--dim)]">
+        <p className={dimMt2Cls}>
           Ao enviar, este pedido vai direto para o Escritório da RCI, que
           responde pelo seu telefone ou WhatsApp. Pedir orçamento não gera
           nenhuma cobrança. Não envie receitas ou informações de saúde neste
@@ -1573,7 +1600,7 @@ function QuoteDialog({
             <input value={summary} readOnly className={inputCls} aria-label="Produtos do pedido" />
           </label>
           {items.length > 0 && (
-            <p className="text-sm font-bold text-[var(--text)]">
+            <p className={boldSmCls}>
               Total estimado: {brl.format(total / 100)}
             </p>
           )}

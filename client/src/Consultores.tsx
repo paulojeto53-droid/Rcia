@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { ArrowLeft, BookOpen, Check, Copy, MapPin, Package, Plus, Search, Store, X } from "lucide-react";
 import { api, type ApiResponse } from "./api";
-import { brl, normalizeSearchText, storeShortLink, STORE_TYPE_LABELS, type StoreType, chipStrongCls, kickerCls, leadCls, boldTitleCls, dimTextCls, centerDimCls, xlExtraCls, iconTitleCls } from "./lib";
+import { brl, normalizeSearchText, storeShortLink, STORE_TYPE_LABELS, type StoreType, chipStrongCls, kickerCls, leadCls, boldTitleCls, dimTextCls, centerDimCls, xlExtraCls, iconTitleCls, dimMt1Cls, dimMt3Cls, dimMt4Cls, dimXsCls, chipBtnCls } from "./lib";
 import { PricePoints, ProductPhoto, type Product } from "./Loja";
 import { catalogShareText, StoreShareButtons } from "./StoreShare";
 
@@ -286,7 +286,7 @@ export function Consultores({
           <Package size={20} aria-hidden="true" className="text-[var(--gold)]" /> Kits do consultor
         </h2>
         {kitsQuery.isPending ? (
-          <p className="mt-3 text-sm text-[var(--dim)]">Carregando kits…</p>
+          <p className={dimMt3Cls}>Carregando kits…</p>
         ) : kitsQuery.isError ? (
           <p className="mt-3 text-sm text-[var(--danger)]">
             Não foi possível carregar os kits.{" "}
@@ -309,7 +309,7 @@ export function Consultores({
                 </p>
                 <h4 className="mt-1 font-display text-lg font-bold text-[var(--text)]">{k.name}</h4>
                 {k.description && (
-                  <p className="mt-1 text-sm text-[var(--dim)]">{k.description}</p>
+                  <p className={dimMt1Cls}>{k.description}</p>
                 )}
                 <p className="mt-3 font-display text-xl font-extrabold text-[var(--text)]">
                   {k.priceCents > 0 ? brl.format(k.priceCents / 100) : "Consulte a RCI"}
@@ -333,7 +333,7 @@ export function Consultores({
           <Store size={20} aria-hidden="true" className="text-[var(--gold)]" /> Lojas dos consultores
         </h2>
         {!storesQuery.isPending && !storesQuery.isError && stores.length > 0 && (
-          <p className="mt-1 text-sm text-[var(--dim)]">
+          <p className={dimMt1Cls}>
             {stores.length} {stores.length === 1 ? "loja no ar" : "lojas no ar"}
             {storeCityCount > 0 && (
               <> em {storeCityCount} {storeCityCount === 1 ? "cidade" : "cidades"}</>
@@ -342,7 +342,7 @@ export function Consultores({
           </p>
         )}
         {storesQuery.isPending ? (
-          <p className="mt-3 text-sm text-[var(--dim)]">Carregando lojas…</p>
+          <p className={dimMt3Cls}>Carregando lojas…</p>
         ) : storesQuery.isError ? (
           <p className="mt-3 text-sm text-[var(--danger)]">
             Não foi possível carregar as lojas.{" "}
@@ -398,7 +398,7 @@ export function Consultores({
                     type="button"
                     aria-pressed={storeTypeFilter === ""}
                     onClick={() => setStoreTypeFilter("")}
-                    className={storeTypeFilter === "" ? "bg-[var(--accent)] px-3 py-1.5 text-sm font-bold text-[var(--accent-text)]" : "border border-[var(--border)] bg-[var(--surface)] px-3 py-1.5 text-sm font-semibold text-[var(--text)]"}
+                    className={storeTypeFilter === "" ? "bg-[var(--accent)] px-3 py-1.5 text-sm font-bold text-[var(--accent-text)]" : chipBtnCls}
                   >
                     Todas ({stores.length})
                   </button>
@@ -408,7 +408,7 @@ export function Consultores({
                       type="button"
                       aria-pressed={storeTypeFilter === t}
                       onClick={() => setStoreTypeFilter(t)}
-                      className={storeTypeFilter === t ? "bg-[var(--accent)] px-3 py-1.5 text-sm font-bold text-[var(--accent-text)]" : "border border-[var(--border)] bg-[var(--surface)] px-3 py-1.5 text-sm font-semibold text-[var(--text)]"}
+                      className={storeTypeFilter === t ? "bg-[var(--accent)] px-3 py-1.5 text-sm font-bold text-[var(--accent-text)]" : chipBtnCls}
                     >
                       {t} ({storeTypeCounts.get(t) ?? 0})
                     </button>
@@ -559,7 +559,7 @@ function StoreCard({ store, onOpen }: { store: StoreItem; onOpen: () => void }) 
         </span>
       </div>
       <h4 className="mt-1 font-display text-lg font-bold text-[var(--text)]">{store.storeName}</h4>
-      <p className="mt-1 text-sm text-[var(--dim)]">
+      <p className={dimMt1Cls}>
         Consultor(a): <strong className="text-[var(--text)]">{store.consultantName}</strong>
       </p>
       {store.city && (
@@ -747,7 +747,7 @@ function StoreDetail({
                   <h3 className="mt-1 font-display text-2xl font-extrabold text-[var(--text)]">
                     {d.store.storeName}
                   </h3>
-                  <p className="mt-1 text-sm text-[var(--dim)]">
+                  <p className={dimMt1Cls}>
                     Loja de {d.store.storeTypeLabel} · atendida por {d.store.consultantName}
                     {d.store.city && (
                       <> · {d.store.city}{d.store.state ? `/${d.store.state}` : ""}</>
@@ -768,7 +768,7 @@ function StoreDetail({
                           {p.description && (
                             <p className="line-clamp-2 text-sm text-[var(--dim)]">{p.description}</p>
                           )}
-                          <p className="text-xs font-semibold text-[var(--dim)]">
+                          <p className={dimXsCls}>
                             {p.stock > 0 ? `${p.stock} em estoque` : "Esgotado"}
                           </p>
                         </div>
@@ -839,7 +839,7 @@ function StoreDetail({
               </p>
             </div>
             {visibleProducts.length === 0 ? (
-              <p className="mt-4 text-sm text-[var(--dim)]">
+              <p className={dimMt4Cls}>
                 Nenhum produto desta loja bate com a busca.{" "}
                 <button type="button" className="font-bold underline" onClick={() => setProductSearch("")}>
                   Limpar a busca
@@ -865,7 +865,7 @@ function StoreDetail({
                     <p className="mt-auto pt-3 font-display text-lg font-extrabold text-[var(--text)] sm:text-xl">
                       <PricePoints product={p} />
                     </p>
-                    <p className="text-xs font-semibold text-[var(--dim)]">
+                    <p className={dimXsCls}>
                       {p.stock > 0 ? `${p.stock} em estoque` : "Esgotado"}
                     </p>
                     <button

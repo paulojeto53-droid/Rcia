@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import { ChevronDown, ChevronRight, Search } from "lucide-react";
-import { matchesSearchWords, searchWords } from "./lib";
+import { matchesSearchWords, searchWords, dimMt2Cls, dimMt3Cls, semiboldCls, goldBadgeCls, dangerBoldCls } from "./lib";
 
 /* Árvore visual da rede, usada na Minha conta e no Escritório.
  * Recebe a lista plana de pessoas REAIS (vindas do servidor, dos cadastros
@@ -37,7 +37,7 @@ function roleBadge(roleLabel: string): string {
     case "Consultor":
       return "bg-[var(--accent)] text-[var(--accent-text)]";
     case "Afiliado":
-      return "bg-[var(--gold-strong)] text-[#231a00]";
+      return goldBadgeCls;
     default:
       return "bg-[var(--surface-alt)] text-[var(--text)]";
   }
@@ -46,7 +46,7 @@ function roleBadge(roleLabel: string): string {
 function statusCls(status: string): string {
   if (status === "Aprovado" || status === "Ativo")
     return "font-bold text-[var(--ok)]";
-  if (status === "Recusado") return "font-bold text-[var(--danger)]";
+  if (status === "Recusado") return dangerBoldCls;
   return "font-bold text-[var(--gold)]";
 }
 
@@ -101,7 +101,7 @@ function PersonLine({
       >
         {person.roleLabel}
       </span>
-      <span className="font-semibold text-[var(--text)]">{displayName}</span>
+      <span className={semiboldCls}>{displayName}</span>
       {person.label && person.roleLabel !== "Dono" && (
         <span className="text-sm font-bold text-[var(--gold)]">
           {person.label}
@@ -200,7 +200,7 @@ export function NetworkTree({
   }, [people]);
 
   if (people.length === 0) {
-    return <p className="mt-2 text-sm text-[var(--dim)]">{emptyText}</p>;
+    return <p className={dimMt2Cls}>{emptyText}</p>;
   }
 
   // Busca com a normalização ÚNICA do site (lib.ts): sem acentos e sem
@@ -315,13 +315,13 @@ export function NetworkTree({
 
       {filtering ? (
         matches.length === 0 ? (
-          <p className="mt-3 text-sm text-[var(--dim)]">
+          <p className={dimMt3Cls}>
             Ninguém na árvore bate com essa busca. Confira o nome ou limpe a
             busca para ver a árvore inteira.
           </p>
         ) : (
           <>
-            <p className="mt-3 text-sm text-[var(--dim)]" role="status">
+            <p className={dimMt3Cls} role="status">
               {matches.length} pessoa(s) encontrada(s):
             </p>
             <ul className="mt-2 space-y-1.5">

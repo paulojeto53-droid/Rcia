@@ -7,7 +7,6 @@ import {
   BadgeCheck,
   Check,
   CircleAlert,
-  Copy,
   LoaderCircle,
   ShoppingBag,
   Store,
@@ -16,7 +15,8 @@ import {
 } from "lucide-react";
 import { api } from "./api";
 import type { Actions } from "../../server/src/actions";
-import { brl, digitsOnly, formatCepInput, formatCpfInput, formatPhoneInput, isValidCpf, isValidEmail, loadAppState, saveAppState, STORE_TYPE_LABELS, STORE_TYPES, whatsappLink, type StoreType, linkCls, outlineBtnCls, lgTitleCls, bigCardCls } from "./lib";
+import { brl, digitsOnly, formatCepInput, formatCpfInput, formatPhoneInput, isValidCpf, isValidEmail, loadAppState, saveAppState, STORE_TYPE_LABELS, STORE_TYPES, whatsappLink, type StoreType, linkCls, outlineBtnCls, lgTitleCls, bigCardCls, dimMt1Cls, dimMt2Cls, dimMt3Cls, inputSharedCls, dimSmCls } from "./lib";
+import { ReferralLinkBox } from "./Indicacao";
 
 const DRAFT_KEY = "rci-cadastro-draft-v1";
 
@@ -102,7 +102,7 @@ const UFS = [
 ];
 
 const inputCls =
-  "mt-1 w-full border border-[var(--border)] bg-[var(--surface)] px-3 py-2.5 text-[var(--text)]";
+  inputSharedCls;
 const labelCls = "block text-sm font-semibold text-[var(--text)]";
 
 const STEPS = [
@@ -168,7 +168,6 @@ export function Cadastro({
   const [regId, setRegId] = useState(0);
   const [emailQueued, setEmailQueued] = useState(false);
   const [refSnapshot, setRefSnapshot] = useState<{ name: string; roleLabel: string } | null>(null);
-  const [copied, setCopied] = useState(false);
 
   // Validação do código de indicação EM TEMPO REAL: o código digitado é
   // conferido com uma pequena pausa (para não consultar a cada tecla) e a
@@ -338,17 +337,6 @@ export function Cadastro({
       ),
   });
 
-  async function copyOwnCode() {
-    try {
-      await navigator.clipboard.writeText(ownCode);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 2500);
-    } catch {
-      // Área de transferência indisponível: o código continua visível na
-      // tela para a pessoa anotar.
-    }
-  }
-
   async function lookupCep(value: string) {
     const digits = digitsOnly(value);
     if (digits.length !== 8) return;
@@ -513,25 +501,12 @@ export function Cadastro({
           </div>
 
           {ownCode && (
-            <div className="mt-6 rounded-[10px] bg-[var(--gold-soft)] px-4 py-4">
-              <p className="text-sm font-bold text-[var(--text)]">
-                Seu código de indicação:{" "}
-                <span className="font-display text-lg font-extrabold">{ownCode}</span>
+            <div className="mt-6">
+              <ReferralLinkBox code={ownCode} />
+              <p className={dimMt2Cls}>
+                Ele já é seu, a partir de agora — e fica guardado no topo da
+                sua Minha conta, para copiar ou enviar quando quiser.
               </p>
-              <p className="mt-1 text-sm text-[var(--dim)]">
-                Ele já é seu, a partir de agora. Compartilhe este código com
-                quem você quer convidar: quem se cadastrar com ele entra logo
-                abaixo de você na árvore da RCI, com o número dele na sua rede.
-                O código também aparece na sua área em Minha conta.
-              </p>
-              <button
-                type="button"
-                onClick={() => void copyOwnCode()}
-                className="mt-3 inline-flex items-center gap-2 border border-[var(--border)] bg-[var(--surface)] px-4 py-2 text-sm font-bold text-[var(--text)]"
-              >
-                {copied ? <Check size={16} aria-hidden="true" /> : <Copy size={16} aria-hidden="true" />}
-                {copied ? "Código copiado!" : "Copiar meu código"}
-              </button>
             </div>
           )}
 
@@ -657,14 +632,14 @@ export function Cadastro({
       <h1 className="mt-1 font-display text-3xl font-extrabold text-[var(--text)]">
         Cadastro na RCI
       </h1>
-      <p className="mt-1 text-sm text-[var(--dim)]">
+      <p className={dimMt1Cls}>
         Três etapas rápidas para entrar na rede: na etapa 1 você diz se alguém
         te indicou, escolhe o seu perfil — Consumidor, Afiliado ou Consultor —,
         preenche seus dados e cria a sua senha; na etapa 2, o endereço; na
         etapa 3, você confere tudo e aceita o contrato. Terminou, já entra na
         Minha conta com seu e-mail e sua senha.
       </p>
-      <p className="mt-2 text-sm text-[var(--dim)]">
+      <p className={dimMt2Cls}>
         Já é consultor, afiliado ou já tem cadastro?{" "}
         <button type="button" onClick={onGoAccount} className={linkCls}>
           Entre na Minha conta
@@ -795,7 +770,7 @@ export function Cadastro({
               <legend className="px-2 font-display text-base font-bold text-[var(--text)]">
                 Seu perfil na rede — escolha um
               </legend>
-              <p className="text-sm text-[var(--dim)]">
+              <p className={dimSmCls}>
                 Os três perfis fazem parte da mesma rede e o cadastro é
                 gratuito nos três. A diferença é o que você quer fazer na RCI:
               </p>
@@ -838,7 +813,7 @@ export function Cadastro({
                   );
                 })}
               </div>
-              <p className="mt-3 text-sm text-[var(--dim)]" role="status">
+              <p className={dimMt3Cls} role="status">
                 Você escolheu:{" "}
                 <strong className="text-[var(--text)]">{PROFILE_LABELS[profile]}</strong>
                 {profile === "consumer" &&
@@ -855,7 +830,7 @@ export function Cadastro({
                 <legend className="px-2 font-display text-base font-bold text-[var(--text)]">
                   Sua loja de consultor
                 </legend>
-                <p className="text-sm text-[var(--dim)]">
+                <p className={dimSmCls}>
                   O consultor compra um kit e ganha a própria loja aqui no
                   site. Escolha agora o tipo da sua loja
                   {kits.length > 0 ? " e o kit que você quer comprar" : ""} — a
@@ -914,7 +889,7 @@ export function Cadastro({
                   )}
                 </div>
                 {chosenKit && (
-                  <p className="mt-2 text-sm text-[var(--dim)]" role="status">
+                  <p className={dimMt2Cls} role="status">
                     Kit escolhido: <strong className="text-[var(--text)]">{chosenKit.name}</strong>.
                     Ele entra como “kit pendente” no seu cadastro e a RCI
                     combina a compra com você.
@@ -961,7 +936,7 @@ export function Cadastro({
                 <button type="button" onClick={() => setShowPassword((v) => !v)} aria-pressed={showPassword} className={linkCls}>
                   {showPassword ? "Ocultar senha" : "Mostrar senha"}
                 </button>
-                <p className="text-sm text-[var(--dim)]">
+                <p className={dimSmCls}>
                   É com o seu e-mail e esta senha que você entra na Minha conta
                   assim que o cadastro terminar. Guarde a senha: se esquecer, a
                   recuperação é por código no seu e-mail.
@@ -976,7 +951,7 @@ export function Cadastro({
             <legend className="px-2 font-display text-base font-bold text-[var(--text)]">
               Seu endereço
             </legend>
-            <p className="text-sm text-[var(--dim)]">
+            <p className={dimSmCls}>
               Digite o CEP que a gente busca a rua, o bairro e a cidade para você.
             </p>
             <div className="mt-3 grid grid-cols-1 gap-4 sm:grid-cols-3">
@@ -1023,7 +998,7 @@ export function Cadastro({
                 </select>
               </label>
             </div>
-            {cepNote && <p className="mt-2 text-sm text-[var(--dim)]" role="status">{cepNote}</p>}
+            {cepNote && <p className={dimMt2Cls} role="status">{cepNote}</p>}
           </fieldset>
         )}
 
@@ -1032,7 +1007,7 @@ export function Cadastro({
             <h3 className="font-display text-base font-bold text-[var(--text)]">
               Confira tudo e aceite o contrato
             </h3>
-            <p className="mt-1 text-sm text-[var(--dim)]">
+            <p className={dimMt1Cls}>
               Cadastro de {name || "—"} como{" "}
               <strong className="text-[var(--text)]">{PROFILE_LABELS[profile]}</strong>,
               {referrer

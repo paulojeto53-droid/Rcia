@@ -2,7 +2,7 @@ import { useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { ArrowLeft, Eye, Plus, RotateCcw, Sparkles } from "lucide-react";
 import { api, type ApiResponse } from "./api";
-import { brl, iconTitleCls } from "./lib";
+import { brl, iconTitleCls, dimMt3Cls, dimXsCls } from "./lib";
 
 /**
  * Quiz recomendador da Loja: 5 perguntas rápidas sobre o objetivo da
@@ -265,7 +265,7 @@ export function QuizRecomendador({
             </p>
           ))}
           {result.items.length === 0 ? (
-            <p className="mt-3 text-sm text-[var(--dim)]">
+            <p className={dimMt3Cls}>
               Nenhum produto publicado combina com as respostas agora. Veja o
               catálogo completo logo abaixo — ele mostra tudo o que a loja tem.
             </p>
@@ -291,7 +291,7 @@ export function QuizRecomendador({
                         </span>
                       )}
                     </p>
-                    <p className="text-xs font-semibold text-[var(--dim)]">
+                    <p className={dimXsCls}>
                       {p.stock > 0 ? `${p.stock} em estoque` : "Esgotado"}
                     </p>
                     <div className="mt-2.5 flex gap-2">

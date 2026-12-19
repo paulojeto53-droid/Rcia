@@ -4,7 +4,7 @@ import { Crown, Handshake, Link2, ListOrdered, Sprout, Store, TrendingUp, UserRo
 import { actionFields } from "@hatch/space-sdk/fields" with { type: "macro" };
 import { api } from "./api";
 import type { Actions } from "../../server/src/actions";
-import { BUSINESS_TYPE_LABELS, BUSINESS_TYPES, type BusinessType, secTitleCls, chipStrongCls, leadCls, lgTitleCls, dimTextCls, hintCls, dimText3Cls } from "./lib";
+import { BUSINESS_TYPE_LABELS, BUSINESS_TYPES, type BusinessType, secTitleCls, chipStrongCls, leadCls, lgTitleCls, dimTextCls, hintCls, dimText3Cls, inputSharedCls, dimSmCls } from "./lib";
 
 const FIELDS = actionFields<typeof Actions>();
 
@@ -584,8 +584,8 @@ export function Rede({ onGoRegister }: { onGoRegister: () => void }) {
               a: "Não. O cadastro é gratuito, como Consumidor Inteligente, como Afiliado ou como Consultor. O afiliado não compra kit nem mantém loja; o consultor só paga se decidir comprar um kit para ter a própria loja — e o kit só é ativado depois que a equipe da RCI confirma a compra com ele.",
             },
             {
-              q: "Como eu recebo meu código de indicação?",
-              a: "Ao se cadastrar, você ganha um código próprio e exclusivo. Ele aparece na sua área em Minha conta, junto com suas indicações, sua árvore e suas comissões. Quem se cadastrar informando o seu código entra logo abaixo de você, com o próximo número (Meu Afiliado 1, 2, 3…).",
+              q: "Onde fica o meu link de indicação?",
+              a: "Logo no topo da Minha conta, na caixa “Seu link de indicação”, com os botões Copiar meu link e Enviar no WhatsApp. Ao se cadastrar, você ganha um código próprio e exclusivo, e o link já leva esse código: quem abrir cai direto no cadastro com o código preenchido e entra logo abaixo de você, com o próximo número (Meu Afiliado 1, 2, 3…). Para o dono, o link fica no topo da Visão geral do Escritório.",
             },
             {
               q: "Posso me cadastrar sem ninguém me indicar?",
@@ -729,7 +729,7 @@ function BusinessReferralForm() {
   }
 
   const inputCls =
-    "mt-1 w-full border border-[var(--border)] bg-[var(--surface)] px-3 py-2.5 text-[var(--text)]";
+    inputSharedCls;
   const labelCls = "block text-sm font-semibold text-[var(--text)]";
 
   if (done) {
@@ -877,7 +877,7 @@ function CareerPlanSummary() {
   return (
     <div className="mt-4 space-y-4">
       {plan.isPending ? (
-        <p className="text-sm text-[var(--dim)]">Carregando o plano de carreira…</p>
+        <p className={dimSmCls}>Carregando o plano de carreira…</p>
       ) : levels.length === 0 ? (
         <div className={card}>
           <p className="text-sm leading-relaxed text-[var(--dim)]">

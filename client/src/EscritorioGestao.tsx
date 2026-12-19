@@ -3,7 +3,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { actionFields } from "@hatch/space-sdk/fields" with { type: "macro" };
 import { api, type ApiResponse } from "./api";
 import type { Actions } from "../../server/src/actions";
-import { brl, centsToInput, formatCnpjInput, formatDateTime, isValidCnpj, matchesSearch, officeToken, parseBrlToCents, whatsappLink, cardBoxCls, emptyBoxCls, alertDangerBoldCls, alertDangerMtCls, alertBoxMtCls, boldTitleCls, lgTitleCls, xl2TitleCls, hintCls, centerDimCls, goldBoxCls } from "./lib";
+import { brl, centsToInput, formatCnpjInput, formatDateTime, isValidCnpj, matchesSearch, officeToken, parseBrlToCents, whatsappLink, cardBoxCls, emptyBoxCls, alertDangerBoldCls, alertDangerMtCls, alertBoxMtCls, boldTitleCls, lgTitleCls, xl2TitleCls, hintCls, centerDimCls, goldBoxCls, dimMt1Cls, dimMt2Cls, dimMt3Cls, dimMt4Cls, semiboldCls, boldSmCls, goldBadgeCls, dangerBoldCls, dimSmCls } from "./lib";
 import {
 SearchCountRow,
 chipBtn,
@@ -175,7 +175,7 @@ function LearningSection() {
           Cadastrar material
         </button>
       </div>
-      {notice && <p role="status" className="mt-3 text-sm text-[var(--dim)]">{notice}</p>}
+      {notice && <p role="status" className={dimMt3Cls}>{notice}</p>}
       <p className={goldBoxCls}>
         Proteção do conteúdo: na vitrine pública aparece só o título e a
         primeira linha da descrição dos materiais publicados. A descrição
@@ -254,14 +254,14 @@ function LearningSection() {
         </div>
       )}
       {items.length > 0 && visibleItems.length === 0 && (
-        <p className="mt-4 text-sm text-[var(--dim)]">Nenhum material encontrado nesta busca ou filtro.</p>
+        <p className={dimMt4Cls}>Nenhum material encontrado nesta busca ou filtro.</p>
       )}
       <ul className="mt-4 divide-y divide-[var(--border)] rounded-[10px] border border-[var(--border)] bg-[var(--surface)] shadow-sm">
         {visibleItems.map((item) => (
           <li key={item.id} className="flex flex-wrap items-center gap-3 px-4 py-3">
             <div className="min-w-44 flex-1">
-              <p className="font-semibold text-[var(--text)]">{item.title}</p>
-              <p className="text-sm text-[var(--dim)]">
+              <p className={semiboldCls}>{item.title}</p>
+              <p className={dimSmCls}>
                 {item.kind === "course"
                   ? `Curso ${item.courseCategory ? `· ${COURSE_CATEGORY_LABELS[item.courseCategory] ?? item.courseCategory}` : ""}${item.hours ? ` · ${item.hours}h` : ""}`
                   : "Apostila"}{" "}
@@ -271,7 +271,7 @@ function LearningSection() {
                 </span>
               </p>
               {item.kind === "course" && (
-                <p className="text-sm text-[var(--dim)]">
+                <p className={dimSmCls}>
                   Curso gratuito · Diploma:{" "}
                   {item.certificateFeeCents
                     ? `só a emissão — ${brl.format(item.certificateFeeCents / 100)}`
@@ -279,7 +279,7 @@ function LearningSection() {
                 </p>
               )}
               {item.kind === "booklet" && item.hasFile && (
-                <p className="text-sm text-[var(--dim)]">
+                <p className={dimSmCls}>
                   PDF guardado no site — liberado só dentro da Minha conta, para
                   quem já fez o cadastro.
                 </p>
@@ -438,7 +438,7 @@ function LearningForm({
         </button>
       </div>
       <fieldset className="mt-4">
-        <legend className="text-sm font-bold text-[var(--text)]">Dados do material</legend>
+        <legend className={boldSmCls}>Dados do material</legend>
         <div className="mt-2 grid grid-cols-1 gap-4 sm:grid-cols-2">
           <label className={labelCls}>
             Tipo
@@ -463,7 +463,7 @@ function LearningForm({
       </fieldset>
       {kind === "course" && (
         <fieldset className="mt-4">
-          <legend className="text-sm font-bold text-[var(--text)]">Módulos do curso</legend>
+          <legend className={boldSmCls}>Módulos do curso</legend>
           <label className={`${labelCls} mt-2`}>
             Um módulo por linha, na ordem das aulas
             <textarea
@@ -476,7 +476,7 @@ function LearningForm({
               aria-label="Módulos do curso, um por linha"
             />
           </label>
-          <p className="mt-1 text-sm text-[var(--dim)]">
+          <p className={dimMt1Cls}>
             {moduleCount > 0
               ? `${moduleCount} módulo(s): na Minha conta, o aluno vê um módulo de cada vez, marca os que concluiu e o progresso fica salvo para ele.`
               : "Nenhum módulo listado: na Minha conta, o curso aparece como uma única etapa, “Material completo”."}{" "}
@@ -486,7 +486,7 @@ function LearningForm({
         </fieldset>
       )}
       <fieldset className="mt-4">
-        <legend className="text-sm font-bold text-[var(--text)]">Acesso e publicação</legend>
+        <legend className={boldSmCls}>Acesso e publicação</legend>
         {kind === "course" ? (
           <div className="mt-2 grid grid-cols-1 gap-4 sm:grid-cols-2">
             <label className={labelCls}>
@@ -536,7 +536,7 @@ function LearningForm({
           <input type="checkbox" checked={published} onChange={(e) => setPublished(e.target.checked)} className="h-5 w-5" />
           Publicar no site
         </label>
-        <p className="mt-2 text-sm text-[var(--dim)]">
+        <p className={dimMt2Cls}>
           Publicar mostra na vitrine só o título, a categoria e a primeira
           linha da apresentação. O conteúdo — módulos, link das aulas e PDF —
           só aparece para quem está cadastrado e logado na Minha conta.
@@ -563,7 +563,7 @@ function LearningForm({
             role="status"
             aria-label="Conferência do material"
           >
-            <p className="text-sm font-bold text-[var(--text)]">
+            <p className={boldSmCls}>
               Conferência do material — pontos para atenção
             </p>
             <ul className="mt-2 space-y-1 text-sm text-[var(--text)]">
@@ -695,7 +695,7 @@ function QuotesSection({
           Baixar CSV
         </button>
       </div>
-      {notice && <p role="status" className="mt-3 text-sm text-[var(--dim)]">{notice}</p>}
+      {notice && <p role="status" className={dimMt3Cls}>{notice}</p>}
 
       {quotes.length > 0 && (
         <div className="mt-3 flex flex-wrap gap-2" role="group" aria-label="Resumo dos orçamentos por status">
@@ -765,7 +765,7 @@ function QuotesSection({
         </div>
       )}
       {quotes.length > 0 && visible.length === 0 && (
-        <p className="mt-4 text-sm text-[var(--dim)]">Nenhum orçamento encontrado nesta busca ou filtro.</p>
+        <p className={dimMt4Cls}>Nenhum orçamento encontrado nesta busca ou filtro.</p>
       )}
       <ul className="mt-4 space-y-3">
         {visible.map((q) => (
@@ -773,7 +773,7 @@ function QuotesSection({
             <div className="flex flex-wrap items-start justify-between gap-3">
               <div>
                 <p className={boldTitleCls}>{q.customer}</p>
-                <p className="text-sm text-[var(--dim)]">
+                <p className={dimSmCls}>
                   {q.contact} · {formatDateTime(q.createdAt)}
                 </p>
               </div>
@@ -789,7 +789,7 @@ function QuotesSection({
                         ? "bg-[var(--danger)] text-white"
                         : q.status === "Em análise"
                           ? "bg-[var(--accent)] text-[var(--accent-text)]"
-                          : "bg-[var(--gold-strong)] text-[#231a00]"
+                          : goldBadgeCls
                   }`}
                 >
                   {q.status}
@@ -805,9 +805,9 @@ function QuotesSection({
                 ))}
               </ul>
             ) : (
-              <p className="mt-2 text-sm text-[var(--dim)]">Orçamento geral, sem itens do carrinho.</p>
+              <p className={dimMt2Cls}>Orçamento geral, sem itens do carrinho.</p>
             )}
-            <p className="mt-2 text-sm text-[var(--dim)]">
+            <p className={dimMt2Cls}>
               {q.need && <>Necessidade: {q.need}. </>}
               {q.fulfillment && <>Entrega: {q.fulfillment === "pickup" ? "Retirada" : q.fulfillment === "delivery" ? "Entrega" : q.fulfillment}. </>}
               {q.postalCode && <>CEP: {q.postalCode}.</>}
@@ -846,7 +846,7 @@ function QuotesSection({
             </div>
             <div className="mt-3 flex flex-wrap items-center gap-2">
               {isOwner ? (
-                <label className="text-sm text-[var(--dim)]">
+                <label className={dimSmCls}>
                   Status{" "}
                   <select
                     value={q.status}
@@ -865,7 +865,7 @@ function QuotesSection({
                   </select>
                 </label>
               ) : (
-                <span className="text-sm text-[var(--dim)]">
+                <span className={dimSmCls}>
                   Status: <strong className="text-[var(--text)]">{q.status}</strong>
                 </span>
               )}
@@ -1025,7 +1025,7 @@ function RegistrationsSection({ myRole }: { myRole: string }) {
           Baixar CSV
         </button>
       </div>
-      {notice && <p role="status" className="mt-3 text-sm text-[var(--dim)]">{notice}</p>}
+      {notice && <p role="status" className={dimMt3Cls}>{notice}</p>}
 
       {regs.length > 0 && (
         <div className="mt-3 flex flex-wrap gap-2" role="group" aria-label="Resumo dos cadastros por situação e perfil">
@@ -1114,7 +1114,7 @@ function RegistrationsSection({ myRole }: { myRole: string }) {
         </div>
       )}
       {regs.length > 0 && visible.length === 0 && (
-        <p className="mt-4 text-sm text-[var(--dim)]">Nenhum cadastro encontrado nesta busca ou filtro.</p>
+        <p className={dimMt4Cls}>Nenhum cadastro encontrado nesta busca ou filtro.</p>
       )}
       <ul className="mt-4 space-y-3">
         {visible.map((r) => (
@@ -1156,25 +1156,25 @@ function RegistrationCard({
       ? "bg-[var(--ok)] text-white"
       : reg.status === "Recusado"
         ? "bg-[var(--danger)] text-white"
-        : "bg-[var(--gold-strong)] text-[#231a00]";
+        : goldBadgeCls;
   return (
     <li className={cardBoxCls}>
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <p className={boldTitleCls}>{reg.name}</p>
-          <p className="text-sm text-[var(--dim)]">
+          <p className={dimSmCls}>
             {registrationProfileLabel(reg.profile)} ·{" "}
             {formatDateTime(reg.createdAt)} · Patrocinador: {reg.sponsor || "—"}
             {reg.networkLabel && (
               <> · Na rede de quem indicou: <strong className="text-[var(--gold)]">{reg.networkLabel}</strong></>
             )}
           </p>
-          <p className="text-sm text-[var(--dim)]">
+          <p className={dimSmCls}>
             Código de indicação desta pessoa: <strong className="text-[var(--text)]">{reg.referralCode || "—"}</strong>
             {reg.referredByName && <> · Indicada por: {reg.referredByName} (código {reg.referredByCode})</>}
           </p>
           {reg.profile === "consultant" && (
-            <p className="text-sm text-[var(--dim)]">
+            <p className={dimSmCls}>
               Consultor: kit <strong className="text-[var(--text)]">{reg.kitStatus}</strong>
               {" · loja "}
               <strong className="text-[var(--text)]">{reg.storeName || `de ${reg.name}`}</strong>
@@ -1416,7 +1416,7 @@ function SettingsSection() {
         </p>
       )}
       {settingsQuery.isPending && (
-        <p className="mt-4 text-sm text-[var(--dim)]">Carregando os ajustes salvos…</p>
+        <p className={dimMt4Cls}>Carregando os ajustes salvos…</p>
       )}
       {loaded && saved && (
         <div className="mt-4 max-w-2xl rounded-[10px] border border-[var(--border)] bg-[var(--surface)] shadow-sm px-4 py-4">
@@ -1440,7 +1440,7 @@ function SettingsSection() {
               </li>
             ))}
           </ul>
-          <p className="mt-2 text-sm text-[var(--dim)]">
+          <p className={dimMt2Cls}>
             A situação mostra o que está salvo agora. Ao mexer num campo, o
             aviso dentro da área mostra na hora o que muda — e o novo valor
             passa a valer no site depois de salvar no fim desta página.
@@ -1450,7 +1450,7 @@ function SettingsSection() {
       <form onSubmit={handleSubmit} className="mt-4 max-w-2xl">
         <div id="settings-empresa" className="scroll-mt-24 rounded-[10px] border border-[var(--border)] bg-[var(--surface)] shadow-sm px-4 py-4">
           <h4 className={lgTitleCls}>Dados da empresa</h4>
-          <p className="mt-1 text-sm text-[var(--dim)]">
+          <p className={dimMt1Cls}>
             Razão social, CNPJ e endereço são a identificação oficial da RCI.
             Eles aparecem no rodapé do site e nas páginas oficiais (Sobre a
             RCI, Termos de Uso e Política de Privacidade) — mas só o que
@@ -1511,7 +1511,7 @@ function SettingsSection() {
         </div>
         <div id="settings-pix" className="mt-4 scroll-mt-24 rounded-[10px] border border-[var(--border)] bg-[var(--surface)] shadow-sm px-4 py-4">
           <h4 className={lgTitleCls}>Chave Pix</h4>
-          <p className="mt-1 text-sm text-[var(--dim)]">
+          <p className={dimMt1Cls}>
             A chave Pix é o que permite ao site gerar o QR Code e o código
             copia e cola reais das cobranças e da compra direta. A chave da
             RCI é o CNPJ da empresa. O nome e a cidade do recebedor entram no
@@ -1570,7 +1570,7 @@ function SettingsSection() {
               placeholder="Ex.: RCI Rede de Consumo Inteligente"
               className={inputCls}
             />
-            <span className={`mt-1 block text-xs font-normal ${pixReceiverName.length > 25 ? "font-bold text-[var(--danger)]" : "text-[var(--dim)]"}`}>
+            <span className={`mt-1 block text-xs font-normal ${pixReceiverName.length > 25 ? dangerBoldCls : "text-[var(--dim)]"}`}>
               {pixReceiverName.length}/25 caracteres — o padrão Pix aceita no máximo 25 no nome do recebedor; acima disso o banco de quem paga pode cortar ou recusar o QR Code.
             </span>
           </label>
@@ -1591,7 +1591,7 @@ function SettingsSection() {
         </div>
         <div id="settings-contato" className="mt-4 scroll-mt-24 rounded-[10px] border border-[var(--border)] bg-[var(--surface)] shadow-sm px-4 py-4">
           <h4 className={lgTitleCls}>WhatsApp, e-mail oficial e horário</h4>
-          <p className="mt-1 text-sm text-[var(--dim)]">
+          <p className={dimMt1Cls}>
             São os canais oficiais da RCI: o WhatsApp é o atendimento que o
             cliente vê no site, o e-mail oficial aparece no cartão de
             atendimento da loja e é o remetente de tudo o que o site envia
@@ -1662,7 +1662,7 @@ function SettingsSection() {
             </span>
           </label>
           {loaded && !supportHours.trim() && (
-            <p className="mt-3 text-sm text-[var(--dim)]">
+            <p className={dimMt3Cls}>
               Agora está vazio: nenhum horário de atendimento aparece no
               cartão de atendimento da loja nem na Central de Ajuda.
             </p>
@@ -1685,24 +1685,24 @@ function SettingsSection() {
             </span>
           </label>
           {loaded && !announcement.trim() && (
-            <p className="mt-3 text-sm text-[var(--dim)]">
+            <p className={dimMt3Cls}>
               Agora está vazio: nenhuma faixa de aviso aparece no topo da loja.
             </p>
           )}
         </div>
-        {notice && <p role="status" className="mt-3 text-sm text-[var(--dim)]">{notice}</p>}
+        {notice && <p role="status" className={dimMt3Cls}>{notice}</p>}
         <button type="submit" disabled={save.isPending || settingsQuery.isPending || !loaded} className={`${primaryBtn} mt-4`}>
           {save.isPending ? "Salvando…" : "Salvar ajustes"}
         </button>
         {!loaded && !settingsQuery.isPending && (
-          <p className="mt-2 text-sm text-[var(--dim)]">
+          <p className={dimMt2Cls}>
             O botão de salvar libera quando os ajustes salvos terminarem de carregar.
           </p>
         )}
       </form>
       <div className="mt-4 max-w-2xl rounded-[10px] border border-[var(--border)] bg-[var(--surface)] shadow-sm px-4 py-4">
         <h4 className={boldTitleCls}>Cadastros sem indicação</h4>
-        <p className="mt-1 text-sm text-[var(--dim)]">
+        <p className={dimMt1Cls}>
           Os cadastros feitos sem código de indicação entram vinculados
           direto à rede da RCI, sem um consultor responsável individual.
         </p>

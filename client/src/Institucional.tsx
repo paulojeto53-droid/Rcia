@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { ArrowLeft, Mail, MessageCircle } from "lucide-react";
-import { whatsappLink, linkCls, chipStrongCls, xlTitleCls } from "./lib";
+import { whatsappLink, linkCls, chipStrongCls, xlTitleCls, dimMt1Cls } from "./lib";
 
 export type CompanyInfo = {
   legalName: string;
@@ -61,7 +61,7 @@ function PageShell({
         {title}
       </h1>
       <p className="mt-2 max-w-2xl leading-relaxed text-[var(--dim)]">{intro}</p>
-      <p className="mt-1 text-sm text-[var(--dim)]">{UPDATED}</p>
+      <p className={dimMt1Cls}>{UPDATED}</p>
       {toc && toc.length > 1 && (
         <nav aria-label="Nesta página" className="mt-4 flex flex-wrap gap-1.5">
           {toc.map((t) => (

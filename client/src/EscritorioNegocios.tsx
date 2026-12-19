@@ -3,7 +3,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { actionFields } from "@hatch/space-sdk/fields" with { type: "macro" };
 import { api, type ApiResponse } from "./api";
 import type { Actions } from "../../server/src/actions";
-import { brl, BUSINESS_REFERRAL_STATUSES, formatDateTime, matchesSearch, officeToken, parseBrlToCents, type BusinessReferralStatus, emptyBoxCls, boldTitleCls, lgTitleCls, xl2TitleCls, centerDimCls } from "./lib";
+import { brl, BUSINESS_REFERRAL_STATUSES, formatDateTime, matchesSearch, officeToken, parseBrlToCents, type BusinessReferralStatus, emptyBoxCls, boldTitleCls, lgTitleCls, xl2TitleCls, centerDimCls, dimMt3Cls, dimMt4Cls, boldSmCls, goldBadgeCls } from "./lib";
 import { cardCls as card, SearchCountRow, StatTile, ghostBtn, inputCls, labelCls, primaryBtn } from "./Escritorio";
 import { FollowupHistory } from "./Historico";
 
@@ -18,7 +18,7 @@ const FIELDS = actionFields<typeof Actions>();
 function statusBadgeCls(status: string): string {
   if (status === "Contrato fechado") return "bg-[var(--ok)] text-white";
   if (status === "Não fechou") return "bg-[var(--surface-alt)] text-[var(--dim)]";
-  if (status === "Novo") return "bg-[var(--gold-strong)] text-[#231a00]";
+  if (status === "Novo") return goldBadgeCls;
   return "bg-[var(--accent)] text-[var(--accent-text)]";
 }
 
@@ -209,7 +209,7 @@ export function NegociosSection() {
       </p>
 
       {notice && (
-        <p role="status" className="mt-3 text-sm text-[var(--dim)]">
+        <p role="status" className={dimMt3Cls}>
           {notice}
         </p>
       )}
@@ -294,7 +294,7 @@ export function NegociosSection() {
               </p>
             </div>
           ) : visible.length === 0 ? (
-            <p className="mt-4 text-sm text-[var(--dim)]">Nenhuma indicação neste filtro.</p>
+            <p className={dimMt4Cls}>Nenhuma indicação neste filtro.</p>
           ) : (
             <ul className="mt-4 space-y-3">
               {visible.map((r) => {
@@ -367,7 +367,7 @@ export function NegociosSection() {
                     </div>
                     {r.contractSaleId != null ? (
                       <div className="mt-3 rounded-[10px] bg-[var(--gold-soft)] px-3 py-3">
-                        <p className="text-sm font-bold text-[var(--text)]">
+                        <p className={boldSmCls}>
                           Venda do contrato registrada:{" "}
                           {r.contractSaleAmountCents != null
                             ? brl.format(r.contractSaleAmountCents / 100)

@@ -302,6 +302,22 @@ export function storeShortLink(slug: string): string {
   return `loja/${slug}`;
 }
 
+/**
+ * Endereço público do site da RCI — é o link que qualquer pessoa abre,
+ * inclusive quem recebe o convite pelo WhatsApp. Fixo de propósito: o
+ * link de indicação precisa valer fora daqui também, então ele nunca é
+ * montado a partir do endereço da tela atual.
+ */
+export const PUBLIC_SITE_URL = "https://rcia.vercel.app";
+
+/**
+ * Link de indicação da pessoa: quem abre cai direto no Cadastro com o
+ * código dela já preenchido (?ref=) e entra na rede dela ao se cadastrar.
+ */
+export function referralLink(code: string): string {
+  return `${PUBLIC_SITE_URL}/?ref=${encodeURIComponent(code.trim().toUpperCase())}`;
+}
+
 export function whatsappLink(digits: string, text: string): string {
   const d = digitsOnly(digits);
   const full = d.length >= 12 ? d : `55${d}`;
@@ -370,3 +386,18 @@ export const goldBoxCls =
   "mt-3 border border-[var(--border)] bg-[var(--gold-soft)] px-3 py-2.5 text-sm text-[var(--text)]";
 export const iconTitleCls =
   "flex items-center gap-2 font-display text-xl font-extrabold text-[var(--text)]";
+
+/* Classes repetidas em dezenas de telas: uma definição só, para o
+ * pacote do site ficar menor e abrir rápido no telefone. */
+export const dimMt1Cls = "mt-1 text-sm text-[var(--dim)]";
+export const dimMt2Cls = "mt-2 text-sm text-[var(--dim)]";
+export const dimMt3Cls = "mt-3 text-sm text-[var(--dim)]";
+export const dimMt4Cls = "mt-4 text-sm text-[var(--dim)]";
+export const semiboldCls = "font-semibold text-[var(--text)]";
+export const dimXsCls = "text-xs font-semibold text-[var(--dim)]";
+export const chipBtnCls = "border border-[var(--border)] bg-[var(--surface)] px-3 py-1.5 text-sm font-semibold text-[var(--text)]";
+export const boldSmCls = "text-sm font-bold text-[var(--text)]";
+export const inputSharedCls = "mt-1 w-full border border-[var(--border)] bg-[var(--surface)] px-3 py-2.5 text-[var(--text)]";
+export const goldBadgeCls = "bg-[var(--gold-strong)] text-[#231a00]";
+export const dangerBoldCls = "font-bold text-[var(--danger)]";
+export const dimSmCls = "text-sm text-[var(--dim)]";

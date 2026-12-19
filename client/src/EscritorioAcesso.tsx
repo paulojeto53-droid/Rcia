@@ -4,7 +4,7 @@ import { actionFields } from "@hatch/space-sdk/fields" with { type: "macro" };
 import { api, type ApiResponse } from "./api";
 import type { Actions } from "../../server/src/actions";
 import { Eye, EyeOff } from "lucide-react";
-import { formatDateTime, matchesSearch, officeToken, setOfficeToken, alertDangerCls, alertBoxCls, boldTitleCls, xl2TitleCls, hintCls } from "./lib";
+import { formatDateTime, matchesSearch, officeToken, setOfficeToken, alertDangerCls, alertBoxCls, boldTitleCls, xl2TitleCls, hintCls, dimMt1Cls, dimMt2Cls, dimMt3Cls, semiboldCls, dimSmCls } from "./lib";
 import { SearchCountRow, ghostBtn, inputCls, labelCls, primaryBtn } from "./Escritorio";
 import { EmailFailureHelp, EmailServiceBanner } from "./EmailAvisos";
 
@@ -23,7 +23,7 @@ export function OfficeAccess({
         <h1 className={xl2TitleCls}>
           Escritório RCI — acesso fechado
         </h1>
-        <p className="mt-2 text-sm text-[var(--dim)]">
+        <p className={dimMt2Cls}>
           Só entra quem já é dono cadastrado: e-mail e código de dono.
           Cadastro de dono não é feito nesta tela — é feito por um dono,
           dentro do Escritório, em Equipe e convites. Consultores e afiliados não
@@ -176,7 +176,7 @@ function OwnerCodeResendForm() {
       <h3 className="font-display text-base font-bold text-[var(--text)]">
         É dono e o código não chegou?
       </h3>
-      <p className="mt-1 text-sm text-[var(--dim)]">
+      <p className={dimMt1Cls}>
         Informe o e-mail cadastrado como dono: o site gera um código de dono
         novo e envia para esse e-mail, do e-mail oficial da RCI. O código novo
         substitui o anterior — se um código antigo aparecer depois, use o mais
@@ -392,7 +392,7 @@ function TeamMemberRow({
     <li className="px-4 py-3">
       <div className="flex flex-wrap items-start gap-3">
         <div className="min-w-44 flex-1">
-          <p className="font-semibold text-[var(--text)]">
+          <p className={semiboldCls}>
             {displayName || member.email}
             {isMe && (
               <span className="ml-2 rounded-full border border-[var(--border)] bg-[var(--gold-soft)] px-2 py-0.5 align-middle text-xs font-bold text-[var(--text)]">
@@ -400,19 +400,19 @@ function TeamMemberRow({
               </span>
             )}
           </p>
-          <p className="text-sm text-[var(--dim)]">
+          <p className={dimSmCls}>
             {member.email} · Dono · desde {formatDateTime(member.createdAt)}
           </p>
-          <p className="text-sm text-[var(--dim)]">
+          <p className={dimSmCls}>
             Nome de exibição na rede:{" "}
             {displayName ? (
-              <span className="font-semibold text-[var(--text)]">{displayName}</span>
+              <span className={semiboldCls}>{displayName}</span>
             ) : (
               "ainda não definido — na árvore da rede e para quem ele convida, aparece o e-mail dele"
             )}
           </p>
           {codeStatus && (
-            <p className="text-sm text-[var(--dim)]">
+            <p className={dimSmCls}>
               Código de dono: {codeStatus}
               {member.codeEmailAt && (
                 <> · gerado em {formatDateTime(member.codeEmailAt)}</>
@@ -742,12 +742,12 @@ export function TeamSection({ myRole }: { myRole: string }) {
         da sua rede em Minha conta. Ninguém se cadastra como dono fora
         daqui.
       </p>
-      {notice && <p role="status" className="mt-3 text-sm text-[var(--dim)]">{notice}</p>}
+      {notice && <p role="status" className={dimMt3Cls}>{notice}</p>}
 
       {data && me && (
         <form onSubmit={handleSaveMyName} className="mt-4 max-w-xl rounded-[10px] border border-[var(--border)] bg-[var(--surface)] shadow-sm px-4 py-4" noValidate>
           <h4 className={boldTitleCls}>Seu nome de exibição na rede</h4>
-          <p className="mt-1 text-sm text-[var(--dim)]">
+          <p className={dimMt1Cls}>
             Dono é cadastrado só pelo e-mail, sem nome. Este é o nome que
             aparece para você na árvore da rede (Rede e comissões) e para
             quem se cadastra com o seu código de indicação. Enquanto ele
@@ -767,7 +767,7 @@ export function TeamSection({ myRole }: { myRole: string }) {
       {isOwner && (
         <form onSubmit={handleRegisterOwner} className="mt-4 max-w-xl rounded-[10px] border border-[var(--border)] bg-[var(--surface)] shadow-sm px-4 py-4" noValidate>
           <h4 className={boldTitleCls}>Cadastrar novo dono</h4>
-          <p className="mt-1 text-sm text-[var(--dim)]">
+          <p className={dimMt1Cls}>
             Não há um dono único: você pode cadastrar outros donos, com o
             mesmo acesso que você. Cadastre só o e-mail da pessoa: o site
             gera o código de dono dela e envia automaticamente para esse
@@ -866,7 +866,7 @@ export function TeamSection({ myRole }: { myRole: string }) {
             </p>
           )}
           {visibleMembers.length === 0 && (
-            <p className="mt-2 text-sm text-[var(--dim)]">Ninguém da equipe bate com essa busca.</p>
+            <p className={dimMt2Cls}>Ninguém da equipe bate com essa busca.</p>
           )}
           <ul className="mt-2 divide-y divide-[var(--border)] rounded-[10px] border border-[var(--border)] bg-[var(--surface)] shadow-sm">
             {visibleMembers.map((m) => (

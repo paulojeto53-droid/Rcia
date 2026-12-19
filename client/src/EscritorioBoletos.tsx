@@ -3,7 +3,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { actionFields } from "@hatch/space-sdk/fields" with { type: "macro" };
 import { api, type ApiResponse } from "./api";
 import type { Actions } from "../../server/src/actions";
-import { brl, centsToInput, formatCpfInput, formatDateTime, matchesSearch, officeToken, parseBrlToCents, cardBoxCls, emptyBoxCls, alertDangerBoldCls, alertDangerMtCls, boldTitleCls, lgTitleCls, xl2TitleCls, centerDimCls } from "./lib";
+import { brl, centsToInput, formatCpfInput, formatDateTime, matchesSearch, officeToken, parseBrlToCents, cardBoxCls, emptyBoxCls, alertDangerBoldCls, alertDangerMtCls, boldTitleCls, lgTitleCls, xl2TitleCls, centerDimCls, dimMt1Cls, dimMt2Cls, dimMt3Cls, dimMt4Cls, semiboldCls, goldBadgeCls, dimSmCls } from "./lib";
 import { SearchCountRow, chipBtn, chipBtnActive, ghostBtn, inputCls, labelCls, primaryBtn } from "./Escritorio";
 import { PixPayment } from "./PixQr";
 import { EmailFailureHelp } from "./EmailAvisos";
@@ -48,7 +48,7 @@ export function dueBadge(b: Boleto): { text: string; cls: string } | null {
   if (days <= 7)
     return {
       text: `Vence em ${days} ${days === 1 ? "dia" : "dias"}`,
-      cls: "bg-[var(--gold-strong)] text-[#231a00]",
+      cls: goldBadgeCls,
     };
   return null;
 }
@@ -293,7 +293,7 @@ export function BoletosSection({
           </button>
         )}
       </div>
-      <p className="mt-1 text-sm text-[var(--dim)]">
+      <p className={dimMt1Cls}>
         A RCI não trabalha com boleto: as cobranças são só por{" "}
         <strong>Pix</strong> ou <strong>cartão</strong>. Informe a pessoa, a
         forma de pagamento, o valor e o vencimento: nas cobranças por Pix o
@@ -350,14 +350,14 @@ export function BoletosSection({
               {unpaidQuotes.map((q) => (
                 <li key={q.id} className="flex flex-wrap items-center gap-3 py-2.5">
                   <div className="min-w-0 flex-1">
-                    <p className="font-semibold text-[var(--text)]">
+                    <p className={semiboldCls}>
                       {q.customer}{" "}
                       <span className="text-sm font-normal text-[var(--dim)]">
                         · Orçamento {q.status.toLowerCase()}
                         {q.need ? ` · ${q.need}` : ""}
                       </span>
                     </p>
-                    <p className="text-sm text-[var(--dim)]">
+                    <p className={dimSmCls}>
                       Total do orçamento: {brl.format(q.totalCents / 100)} ·
                       contato {q.contact}. Falta o e-mail da pessoa para a
                       cobrança sair automática.
@@ -416,7 +416,7 @@ export function BoletosSection({
               </>
             )}
           </p>
-          <p className="mt-1 text-sm text-[var(--dim)]">
+          <p className={dimMt1Cls}>
             Cada cobrança abaixo mostra a situação do e-mail dela e o código
             da cobrança (RCI + número), que é o mesmo código que vai no Pix e
             no e-mail da pessoa.
@@ -443,7 +443,7 @@ export function BoletosSection({
       <div className="mt-4">
         <EmailInfoBox />
       </div>
-      {notice && <p role="status" className="mt-3 text-sm text-[var(--dim)]">{notice}</p>}
+      {notice && <p role="status" className={dimMt3Cls}>{notice}</p>}
 
       {showForm && (
         <BoletoForm
@@ -552,7 +552,7 @@ export function BoletosSection({
         {boletosQuery.isPending ? "Carregando…" : `${visible.length} de ${boletos.length} cobranças · Soma das exibidas: ${brl.format(visible.reduce((sum, b) => sum + b.amountCents, 0) / 100)}`}
       </SearchCountRow>
       {boletos.length > 0 && visible.length === 0 && (
-        <p className="mt-3 text-sm text-[var(--dim)]">Nenhuma cobrança neste filtro. Toque em “Todas” para ver a lista completa.</p>
+        <p className={dimMt3Cls}>Nenhuma cobrança neste filtro. Toque em “Todas” para ver a lista completa.</p>
       )}
 
       {boletosQuery.isPending && <p className="mt-4 text-[var(--dim)]">Carregando cobranças…</p>}
@@ -591,8 +591,8 @@ export function BoletosSection({
                     ) : null;
                   })()}
                 </p>
-                <p className="text-sm text-[var(--dim)]">
-                  <span className="font-semibold text-[var(--text)]">
+                <p className={dimSmCls}>
+                  <span className={semiboldCls}>
                     Código da cobrança: RCI{b.id}
                   </span>
                   {" · "}
@@ -616,7 +616,7 @@ export function BoletosSection({
               {b.paymentMethod === "cartao" ? "Cartão" : "Pix"}
             </p>
             {b.paymentMethod === "cartao" ? (
-              <p className="mt-1 text-sm text-[var(--dim)]">
+              <p className={dimMt1Cls}>
                 Cobrança no cartão: a pessoa é orientada no e-mail a concluir
                 o pagamento no cartão com a RCI.
               </p>
@@ -627,7 +627,7 @@ export function BoletosSection({
                 <span className="font-semibold">Chave Pix:</span> {b.pixKey}
               </p>
             ) : (
-              <p className="mt-2 text-sm text-[var(--dim)]">
+              <p className={dimMt2Cls}>
                 Sem QR Code nesta cobrança: ela está sem o código Pix porque a
                 chave Pix CNPJ não estava cadastrada quando ela foi gerada.
                 Com a chave cadastrada em Ajustes da loja, use “Cobrar por
@@ -635,17 +635,17 @@ export function BoletosSection({
               </p>
             )}
             <p className="mt-2 text-sm">
-              <span className="font-semibold text-[var(--text)]">Situação:</span>{" "}
+              <span className={semiboldCls}>Situação:</span>{" "}
               <span className="text-[var(--dim)]">{b.status}</span>
               {" · "}
-              <span className="font-semibold text-[var(--text)]">E-mail:</span>{" "}
+              <span className={semiboldCls}>E-mail:</span>{" "}
               <span className={b.emailStatus === "Falhou" ? "text-[var(--danger)]" : b.emailStatus === "Enviado" ? "text-[var(--ok)]" : "text-[var(--dim)]"}>
                 {b.emailStatus}
               </span>
               {b.sentAt && <span className="text-[var(--dim)]"> em {formatDateTime(b.sentAt)}</span>}
             </p>
             {b.emailNote && (
-              <p className="mt-1 text-sm text-[var(--dim)]">{b.emailNote}</p>
+              <p className={dimMt1Cls}>{b.emailNote}</p>
             )}
             {b.emailStatus === "Enviando" && sendingMinutes(b) >= 3 && (
               <p className="mt-1 text-sm text-[var(--danger)]">
@@ -863,7 +863,7 @@ function BoletoForm({
         </button>
       </div>
       {!boleto && (
-        <p className="mt-2 text-sm text-[var(--dim)]">
+        <p className={dimMt2Cls}>
           Escolha a pessoa cadastrada para o site puxar nome, e-mail e CPF
           dela, ou preencha na mão. A forma de pagamento é só Pix ou cartão —
           a RCI não emite boleto. Ao gerar, o site envia o e-mail sozinho;
@@ -1058,19 +1058,19 @@ export function ResetRequestsSection() {
         </div>
       )}
       {allRequests.length > 0 && requests.length === 0 && (
-        <p className="mt-4 text-sm text-[var(--dim)]">Nenhum pedido neste filtro ou busca.</p>
+        <p className={dimMt4Cls}>Nenhum pedido neste filtro ou busca.</p>
       )}
       <ul className="mt-4 space-y-3">
         {requests.map((r) => (
           <li key={r.id} className="rounded-[10px] border border-[var(--border)] bg-[var(--surface)] shadow-sm px-4 py-3">
-            <p className="font-semibold text-[var(--text)]">
+            <p className={semiboldCls}>
               {r.name || r.email}{" "}
               <span className="text-sm font-normal text-[var(--dim)]">· {r.email}</span>
             </p>
-            <p className="mt-1 text-sm text-[var(--dim)]">
+            <p className={dimMt1Cls}>
               Situação: {r.status} · Pedido em {formatDateTime(r.createdAt)} · Vale até {formatDateTime(r.expiresAt)}
             </p>
-            {r.emailNote && <p className="mt-1 text-sm text-[var(--dim)]">{r.emailNote}</p>}
+            {r.emailNote && <p className={dimMt1Cls}>{r.emailNote}</p>}
           </li>
         ))}
       </ul>

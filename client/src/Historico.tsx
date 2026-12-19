@@ -1,4 +1,4 @@
-import { formatDateTime } from "./lib";
+import { formatDateTime, semiboldCls, boldSmCls } from "./lib";
 
 export type PublicHistoryEntry = { status: string; changedAt: string };
 
@@ -28,13 +28,13 @@ export function StatusHistory({
   if (entries.length === 0) return null;
   return (
     <div className="mt-3">
-      <p className="text-sm font-bold text-[var(--text)]">
+      <p className={boldSmCls}>
         Histórico da situação
       </p>
       <ol className="mt-1.5 space-y-1 border-l-2 border-[var(--border)] pl-3">
         {entries.map((e, i) => (
           <li key={`${e.changedAt}-${i}`} className="text-sm leading-relaxed">
-            <span className="font-semibold text-[var(--text)]">{e.status}</span>{" "}
+            <span className={semiboldCls}>{e.status}</span>{" "}
             <span className="text-[var(--dim)]">
               · em {formatDateTime(e.changedAt)}
               {i === 0 ? " (recebido)" : ""}
@@ -60,14 +60,14 @@ export function FollowupHistory({ events }: { events: OfficeHistoryEvent[] }) {
   if (events.length === 0) return null;
   return (
     <div className="mt-3 border-t border-[var(--border)] pt-3">
-      <p className="text-sm font-bold text-[var(--text)]">
+      <p className={boldSmCls}>
         Histórico do acompanhamento
       </p>
       <ol className="mt-1.5 space-y-1.5 border-l-2 border-[var(--border)] pl-3">
         {events.map((ev) =>
           ev.kind === "status" ? (
             <li key={ev.id} className="text-sm leading-relaxed text-[var(--dim)]">
-              <span className="font-semibold text-[var(--text)]">
+              <span className={semiboldCls}>
                 {ev.fromStatus
                   ? `${ev.fromStatus} → ${ev.toStatus}`
                   : ev.toStatus}
@@ -78,7 +78,7 @@ export function FollowupHistory({ events }: { events: OfficeHistoryEvent[] }) {
             </li>
           ) : (
             <li key={ev.id} className="text-sm leading-relaxed text-[var(--dim)]">
-              <span className="font-semibold text-[var(--text)]">
+              <span className={semiboldCls}>
                 Resposta por e-mail
               </span>{" "}
               para {ev.recipient}

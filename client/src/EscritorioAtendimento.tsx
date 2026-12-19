@@ -3,7 +3,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { actionFields } from "@hatch/space-sdk/fields" with { type: "macro" };
 import { api, type ApiResponse } from "./api";
 import type { Actions } from "../../server/src/actions";
-import { SUPPORT_TICKET_STATUSES, formatDateTime, matchesSearch, officeToken, type SupportTicketStatus, emptyBoxCls, boldTitleCls, lgTitleCls, xl2TitleCls, centerDimCls } from "./lib";
+import { SUPPORT_TICKET_STATUSES, formatDateTime, matchesSearch, officeToken, type SupportTicketStatus, emptyBoxCls, boldTitleCls, lgTitleCls, xl2TitleCls, centerDimCls, dimMt3Cls, dimMt4Cls, goldBadgeCls } from "./lib";
 import { cardCls as card, SearchCountRow, StatTile, inputCls, labelCls, primaryBtn } from "./Escritorio";
 import { FollowupHistory } from "./Historico";
 
@@ -17,7 +17,7 @@ const FIELDS = actionFields<typeof Actions>();
 
 function statusBadgeCls(status: string): string {
   if (status === "Resolvido") return "bg-[var(--ok)] text-white";
-  if (status === "Novo") return "bg-[var(--gold-strong)] text-[#231a00]";
+  if (status === "Novo") return goldBadgeCls;
   return "bg-[var(--accent)] text-[var(--accent-text)]";
 }
 
@@ -131,7 +131,7 @@ export function AtendimentoSection() {
       </p>
 
       {notice && (
-        <p role="status" className="mt-3 text-sm text-[var(--dim)]">
+        <p role="status" className={dimMt3Cls}>
           {notice}
         </p>
       )}
@@ -215,7 +215,7 @@ export function AtendimentoSection() {
               </p>
             </div>
           ) : visible.length === 0 ? (
-            <p className="mt-4 text-sm text-[var(--dim)]">Nenhum atendimento neste filtro.</p>
+            <p className={dimMt4Cls}>Nenhum atendimento neste filtro.</p>
           ) : (
             <ul className="mt-4 space-y-3">
               {visible.map((t) => {

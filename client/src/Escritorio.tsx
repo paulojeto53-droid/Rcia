@@ -3,7 +3,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { actionFields } from "@hatch/space-sdk/fields" with { type: "macro" };
 import { api, type ApiResponse } from "./api";
 import type { Actions } from "../../server/src/actions";
-import { brl, centsToInput, clearOfficeToken, fileToPhoto, formatDateTime, matchesSearch, officeToken, parseBrlToCents, setOfficeToken, statNumCls, cardBoxCls, emptyBoxCls, alertDangerBoldCls, alertDangerMtCls, boldTitleCls, lgTitleCls, xl2TitleCls, hintCls, centerDimCls, xlTitleCls } from "./lib";
+import { brl, centsToInput, clearOfficeToken, fileToPhoto, formatDateTime, matchesSearch, officeToken, parseBrlToCents, setOfficeToken, statNumCls, cardBoxCls, emptyBoxCls, alertDangerBoldCls, alertDangerMtCls, boldTitleCls, lgTitleCls, xl2TitleCls, hintCls, centerDimCls, xlTitleCls, dimMt1Cls, dimMt2Cls, dimMt3Cls, semiboldCls, dimXsCls, chipBtnCls, boldSmCls, inputSharedCls, goldBadgeCls, dangerBoldCls, dimSmCls } from "./lib";
 import { ProductPhoto } from "./Loja";
 import { EscritorioGestao } from "./EscritorioGestao";
 import { BoletosSection, ResetRequestsSection, type BoletoPrefill } from "./EscritorioBoletos";
@@ -13,6 +13,7 @@ import { ConsultoresSection } from "./EscritorioConsultores";
 import { NegociosSection } from "./EscritorioNegocios";
 import { AtendimentoSection } from "./EscritorioAtendimento";
 import { ExportSection } from "./EscritorioExportar";
+import { ReferralLinkBox } from "./Indicacao";
 
 const FIELDS = actionFields<typeof Actions>();
 
@@ -47,7 +48,7 @@ export type OfficeSection =
   | "exportar";
 
 export const inputCls =
-  "mt-1 w-full border border-[var(--border)] bg-[var(--surface)] px-3 py-2.5 text-[var(--text)]";
+  inputSharedCls;
 export const labelCls = "block text-sm font-semibold text-[var(--text)]";
 export const primaryBtn =
   "bg-[var(--accent)] px-5 py-2.5 font-display font-bold text-[var(--accent-text)] disabled:opacity-60";
@@ -64,7 +65,7 @@ export const cardCls =
 export const chipBtnActive =
   "bg-[var(--accent)] px-3 py-1.5 text-sm font-bold text-[var(--accent-text)]";
 export const chipBtn =
-  "border border-[var(--border)] bg-[var(--surface)] px-3 py-1.5 text-sm font-semibold text-[var(--text)]";
+  chipBtnCls;
 
 /** Número de resumo das seções do Escritório (total, novos, em
  * andamento…): bloco dourado com o valor grande e o rótulo embaixo —
@@ -75,7 +76,7 @@ export function StatTile({ value, label }: { value: ReactNode; label: string }) 
       <span className={statNumCls}>
         {value}
       </span>
-      <span className="text-xs font-semibold text-[var(--dim)]">{label}</span>
+      <span className={dimXsCls}>{label}</span>
     </p>
   );
 }
@@ -115,7 +116,7 @@ export function SearchCountRow({
 }) {
   return (
     <div className={`${className} flex flex-wrap items-center gap-3`}>
-      <p role="status" className="text-sm text-[var(--dim)]">
+      <p role="status" className={dimSmCls}>
         {children}
       </p>
       {onClear && clearLabel && (
@@ -263,7 +264,7 @@ export function Escritorio({ onGoStore }: { onGoStore?: () => void }) {
           <h1 className={xlTitleCls}>
             Não foi possível verificar seu acesso
           </h1>
-          <p className="mt-2 text-sm text-[var(--dim)]">
+          <p className={dimMt2Cls}>
             A conferência da sua sessão do Escritório falhou — provavelmente
             a conexão caiu por um instante. Sua sessão continua guardada
             neste aparelho: tente verificar de novo ou volte para a tela de
@@ -350,7 +351,7 @@ export function Escritorio({ onGoStore }: { onGoStore?: () => void }) {
                 className={
                   section === s.id
                     ? "border border-[var(--accent)] bg-[var(--accent)] px-3 py-1.5 text-sm font-bold text-[var(--accent-text)]"
-                    : "border border-[var(--border)] bg-[var(--surface)] px-3 py-1.5 text-sm font-semibold text-[var(--text)]"
+                    : chipBtnCls
                 }
               >
                 <span className="flex items-center gap-1.5">
@@ -433,7 +434,9 @@ export function Escritorio({ onGoStore }: { onGoStore?: () => void }) {
         </nav>
       </aside>
       <div className="mt-6 lg:mt-0">
-        {section === "overview" && <Overview onGo={setSection} myRole={session.role} />}
+        {section === "overview" && (
+          <Overview onGo={setSection} myRole={session.role} referralCode={session.referralCode} />
+        )}
         {section === "products" && <ProductsSection myRole={session.role} />}
         {section === "boletos" && (
           <BoletosSection
@@ -470,7 +473,15 @@ export function Escritorio({ onGoStore }: { onGoStore?: () => void }) {
   );
 }
 
-function Overview({ onGo, myRole }: { onGo: (s: OfficeSection) => void; myRole: string }) {
+function Overview({
+  onGo,
+  myRole,
+  referralCode,
+}: {
+  onGo: (s: OfficeSection) => void;
+  myRole: string;
+  referralCode: string;
+}) {
   const overview = useQuery({
     queryKey: ["office-overview"],
     queryFn: () => api.getOfficeOverview({ officeToken: officeToken() }),
@@ -698,6 +709,11 @@ function Overview({ onGo, myRole }: { onGo: (s: OfficeSection) => void; myRole: 
           Atualizar dados
         </button>
       </div>
+      {/* O link de indicação do dono logo no topo da primeira tela do
+          Escritório: é a coisa que ele mais procura para convidar gente
+          para a rede dele — copiar ou enviar em um toque, sem caçar
+          seção nenhuma. */}
+      <ReferralLinkBox code={referralCode} className="mt-4" />
       {d && attention.length > 0 && (
         <div className="mt-4 border border-[var(--gold)] bg-[var(--gold-soft)] px-4 py-3" role="status">
           <p className={boldTitleCls}>Precisa da sua atenção</p>
@@ -707,7 +723,7 @@ function Overview({ onGo, myRole }: { onGo: (s: OfficeSection) => void; myRole: 
                 <button
                   type="button"
                   onClick={() => onGo(a.go)}
-                  className="border border-[var(--border)] bg-[var(--surface)] px-3 py-1.5 text-sm font-semibold text-[var(--text)]"
+                  className={chipBtnCls}
                 >
                   {a.label} →
                 </button>
@@ -745,7 +761,7 @@ function Overview({ onGo, myRole }: { onGo: (s: OfficeSection) => void; myRole: 
             <p className={boldTitleCls}>
               Negócios B2B novos para acompanhar
             </p>
-            <p className="mt-1 text-sm text-[var(--dim)]">
+            <p className={dimMt1Cls}>
               {newBiz.length} indicação(ões) de negócio aguardando o primeiro
               contato — maquininha, plataforma, seguro ou telecom indicada
               pela rede.
@@ -753,7 +769,7 @@ function Overview({ onGo, myRole }: { onGo: (s: OfficeSection) => void; myRole: 
             <ul className="mt-2 divide-y divide-[var(--border)]">
               {newBiz.slice(0, 5).map((r) => (
                 <li key={r.id} className="py-2 text-sm">
-                  <span className="font-semibold text-[var(--text)]">{r.businessName}</span>{" "}
+                  <span className={semiboldCls}>{r.businessName}</span>{" "}
                   <span className="text-[var(--dim)]">
                     · {r.businessTypeLabel}
                     {r.referredByName ? ` · indicado por ${r.referredByName}` : ""} ·{" "}
@@ -844,12 +860,12 @@ function Overview({ onGo, myRole }: { onGo: (s: OfficeSection) => void; myRole: 
             <div className={cardBoxCls}>
               <h4 className={boldTitleCls}>Orçamentos novos</h4>
               {newQuotes.length === 0 ? (
-                <p className="mt-2 text-sm text-[var(--dim)]">Nenhum orçamento novo no momento.</p>
+                <p className={dimMt2Cls}>Nenhum orçamento novo no momento.</p>
               ) : (
                 <ul className="mt-2 divide-y divide-[var(--border)]">
                   {newQuotes.map((q) => (
                     <li key={q.id} className="py-2 text-sm">
-                      <span className="font-semibold text-[var(--text)]">{q.customer}</span>{" "}
+                      <span className={semiboldCls}>{q.customer}</span>{" "}
                       <span className="text-[var(--dim)]">
                         · {q.items.length} {q.items.length === 1 ? "item" : "itens"} · {brl.format(q.totalCents / 100)} · {formatDateTime(q.createdAt)}
                       </span>
@@ -864,12 +880,12 @@ function Overview({ onGo, myRole }: { onGo: (s: OfficeSection) => void; myRole: 
             <div className={cardBoxCls}>
               <h4 className={boldTitleCls}>Cadastros pendentes</h4>
               {pendingRegs.length === 0 ? (
-                <p className="mt-2 text-sm text-[var(--dim)]">Nenhum cadastro aguardando aprovação.</p>
+                <p className={dimMt2Cls}>Nenhum cadastro aguardando aprovação.</p>
               ) : (
                 <ul className="mt-2 divide-y divide-[var(--border)]">
                   {pendingRegs.map((r) => (
                     <li key={r.id} className="py-2 text-sm">
-                      <span className="font-semibold text-[var(--text)]">{r.name}</span>{" "}
+                      <span className={semiboldCls}>{r.name}</span>{" "}
                       <span className="text-[var(--dim)]">
                         · {r.profile === "consultant" ? "Consultor" : r.profile === "affiliate" ? "Afiliado" : "Consumidor"} · {formatDateTime(r.createdAt)}
                       </span>
@@ -884,14 +900,14 @@ function Overview({ onGo, myRole }: { onGo: (s: OfficeSection) => void; myRole: 
             <div className={cardBoxCls}>
               <h4 className={boldTitleCls}>Atendimentos novos</h4>
               {ticketsQuery.isPending ? (
-                <p className="mt-2 text-sm text-[var(--dim)]">Carregando…</p>
+                <p className={dimMt2Cls}>Carregando…</p>
               ) : newTickets.length === 0 ? (
-                <p className="mt-2 text-sm text-[var(--dim)]">Nenhum atendimento novo no momento.</p>
+                <p className={dimMt2Cls}>Nenhum atendimento novo no momento.</p>
               ) : (
                 <ul className="mt-2 divide-y divide-[var(--border)]">
                   {newTickets.map((t) => (
                     <li key={t.id} className="py-2 text-sm">
-                      <span className="font-semibold text-[var(--text)]">{t.name}</span>{" "}
+                      <span className={semiboldCls}>{t.name}</span>{" "}
                       <span className="text-[var(--dim)]">
                         · {t.subject} · {formatDateTime(t.createdAt)}
                       </span>
@@ -906,16 +922,16 @@ function Overview({ onGo, myRole }: { onGo: (s: OfficeSection) => void; myRole: 
             <div className={cardBoxCls}>
               <h4 className={boldTitleCls}>Cobranças vencidas</h4>
               {overdueList.length === 0 ? (
-                <p className="mt-2 text-sm text-[var(--dim)]">Nenhuma cobrança vencida no momento.</p>
+                <p className={dimMt2Cls}>Nenhuma cobrança vencida no momento.</p>
               ) : (
                 <ul className="mt-2 divide-y divide-[var(--border)]">
                   {overdueList.map((b) => (
                     <li key={b.id} className="py-2 text-sm">
-                      <span className="font-semibold text-[var(--text)]">{b.payerName}</span>{" "}
+                      <span className={semiboldCls}>{b.payerName}</span>{" "}
                       <span className="text-[var(--dim)]">
                         · {brl.format(b.amountCents / 100)} · venceu em {fmtDue(b.dueDate)} ·{" "}
                       </span>
-                      <span className="font-bold text-[var(--danger)]">
+                      <span className={dangerBoldCls}>
                         {daysOverdue(b.dueDate)} {daysOverdue(b.dueDate) === 1 ? "dia" : "dias"} de atraso
                       </span>
                     </li>
@@ -923,7 +939,7 @@ function Overview({ onGo, myRole }: { onGo: (s: OfficeSection) => void; myRole: 
                 </ul>
               )}
               {dueSoonCharges.length > 0 && (
-                <p className="mt-2 text-sm text-[var(--dim)]">
+                <p className={dimMt2Cls}>
                   E {dueSoonCharges.length} cobrança(s) vencem nos próximos 7 dias, somando{" "}
                   {brl.format(dueSoonTotal / 100)}.
                 </p>
@@ -935,19 +951,19 @@ function Overview({ onGo, myRole }: { onGo: (s: OfficeSection) => void; myRole: 
             <div className={cardBoxCls}>
               <h4 className={boldTitleCls}>Produtos sem estoque</h4>
               {productsQ.isPending ? (
-                <p className="mt-2 text-sm text-[var(--dim)]">Carregando…</p>
+                <p className={dimMt2Cls}>Carregando…</p>
               ) : outOfStockList.length === 0 ? (
-                <p className="mt-2 text-sm text-[var(--dim)]">Nenhum produto publicado sem estoque.</p>
+                <p className={dimMt2Cls}>Nenhum produto publicado sem estoque.</p>
               ) : (
                 <ul className="mt-2 divide-y divide-[var(--border)]">
                   {outOfStockList.map((p) => (
                     <li key={p.id} className="py-2 text-sm">
-                      <span className="font-semibold text-[var(--text)]">{p.name}</span>{" "}
+                      <span className={semiboldCls}>{p.name}</span>{" "}
                       <span className="text-[var(--dim)]">
                         · {p.category === "Natural" ? "Suplemento natural" : p.category} ·{" "}
                         {brl.format(p.priceCents / 100)} ·{" "}
                       </span>
-                      <span className="font-bold text-[var(--danger)]">publicado e esgotado na loja</span>
+                      <span className={dangerBoldCls}>publicado e esgotado na loja</span>
                     </li>
                   ))}
                 </ul>
@@ -962,13 +978,13 @@ function Overview({ onGo, myRole }: { onGo: (s: OfficeSection) => void; myRole: 
             <h4 className={lgTitleCls}>
               Reconhecimento — conquistas da rede
             </h4>
-            <p className="mt-1 text-sm text-[var(--dim)]">
+            <p className={dimMt1Cls}>
               Só entram aqui conquistas reais já registradas no Escritório:
               afiliados e consultores com cadastro aprovado, vendas
               registradas na rede e contratos B2B fechados.
             </p>
             {d.achievements.length === 0 ? (
-              <p className="mt-3 text-sm text-[var(--dim)]">
+              <p className={dimMt3Cls}>
                 Ainda não há conquistas registradas. Quando um novo afiliado
                 ou consultor entrar na rede, uma venda for registrada ou um
                 negócio B2B fechar contrato, a conquista aparece aqui
@@ -983,7 +999,7 @@ function Overview({ onGo, myRole }: { onGo: (s: OfficeSection) => void; myRole: 
                         a.kind === "venda"
                           ? "bg-[var(--accent)] text-[var(--accent-text)]"
                           : a.kind === "b2b"
-                            ? "bg-[var(--gold-strong)] text-[#231a00]"
+                            ? goldBadgeCls
                             : "bg-[var(--surface-alt)] text-[var(--text)]"
                       }`}
                     >
@@ -995,7 +1011,7 @@ function Overview({ onGo, myRole }: { onGo: (s: OfficeSection) => void; myRole: 
                             ? "Venda"
                             : "Contrato B2B"}
                     </span>
-                    <span className="font-semibold text-[var(--text)]">{a.title}</span>
+                    <span className={semiboldCls}>{a.title}</span>
                     <span className="text-[var(--dim)]">
                       {a.detail}
                       {a.amountCents != null ? ` · ${brl.format(a.amountCents / 100)}` : ""} ·{" "}
@@ -1149,7 +1165,7 @@ function ProductsSection({ myRole }: { myRole: string }) {
         </div>
       </div>
 
-      {notice && <p role="status" className="mt-3 text-sm text-[var(--dim)]">{notice}</p>}
+      {notice && <p role="status" className={dimMt3Cls}>{notice}</p>}
 
       {products.length > 0 &&
         (() => {
@@ -1192,7 +1208,7 @@ function ProductsSection({ myRole }: { myRole: string }) {
                 {noPhotoCount > 0 && (
                   <button
                     type="button"
-                    className="border border-[var(--border)] bg-[var(--surface)] px-3 py-1.5 text-sm font-semibold text-[var(--text)]"
+                    className={chipBtnCls}
                     onClick={() => setSituationFilter("sem-foto")}
                     aria-label={`Ver os ${noPhotoCount} produtos sem foto`}
                   >
@@ -1200,7 +1216,7 @@ function ProductsSection({ myRole }: { myRole: string }) {
                   </button>
                 )}
               </div>
-              <p className="mt-2 text-sm text-[var(--dim)]">
+              <p className={dimMt2Cls}>
                 Produto sem foto aparece na loja sem imagem, e produto com
                 estoque baixo acaba rápido: toque em um aviso para filtrar a
                 lista e corrigir pelo botão Editar de cada produto.
@@ -1261,7 +1277,7 @@ function ProductsSection({ myRole }: { myRole: string }) {
         </label>
       </div>
       <div className="mt-2 flex flex-wrap items-center gap-3">
-        <p className="text-sm text-[var(--dim)]">
+        <p className={dimSmCls}>
           {productsQuery.isPending ? "Carregando…" : `${visible.length} de ${products.length} produtos`}
         </p>
         {visible.length > 0 && (
@@ -1315,20 +1331,20 @@ function ProductsSection({ myRole }: { myRole: string }) {
               </span>
             )}
             <div className="min-w-44 flex-1">
-              <p className="font-semibold text-[var(--text)]">{p.name}</p>
-              <p className="text-sm text-[var(--dim)]">
+              <p className={semiboldCls}>{p.name}</p>
+              <p className={dimSmCls}>
                 {p.category === "Natural" ? "Suplemento natural" : p.category} · {brl.format(p.priceCents / 100)} ·{" "}
                 {p.stock} em estoque ·{" "}
                 <span className={p.published ? "text-[var(--ok)]" : "text-[var(--gold)]"}>
                   {p.published ? "Publicado" : "Oculto"}
                 </span>
-                {p.published && p.stock <= 0 && <span className="font-bold text-[var(--danger)]"> · sem estoque</span>}
+                {p.published && p.stock <= 0 && <span className={dangerBoldCls}> · sem estoque</span>}
                 {p.published && p.stock >= 1 && p.stock <= LOW_STOCK_MAX && (
                   <span className="font-bold text-[var(--gold)]">
                     {" "}· estoque baixo: restam {p.stock}
                   </span>
                 )}
-                {!p.hasPhoto && <span className="font-bold text-[var(--danger)]"> · sem foto</span>}
+                {!p.hasPhoto && <span className={dangerBoldCls}> · sem foto</span>}
               </p>
             </div>
             <div className="flex flex-wrap gap-2">
@@ -1475,7 +1491,7 @@ function ProductForm({
       </div>
 
       <fieldset className="mt-4">
-        <legend className="text-sm font-bold text-[var(--text)]">Identificação e estoque</legend>
+        <legend className={boldSmCls}>Identificação e estoque</legend>
         <div className="mt-2 grid grid-cols-1 gap-4 sm:grid-cols-2">
           <label className={labelCls}>
             Nome
@@ -1513,7 +1529,7 @@ function ProductForm({
       </fieldset>
 
       <fieldset className="mt-4">
-        <legend className="text-sm font-bold text-[var(--text)]">Foto e publicação</legend>
+        <legend className={boldSmCls}>Foto e publicação</legend>
         <div className="mt-2 grid grid-cols-1 gap-4 sm:grid-cols-2">
           <label className={labelCls}>
             Foto do produto
@@ -1527,11 +1543,11 @@ function ProductForm({
             </select>
           </label>
         </div>
-        {photoName && <p className="mt-2 text-sm text-[var(--dim)]">Nova foto pronta para salvar: {photoName}</p>}
+        {photoName && <p className={dimMt2Cls}>Nova foto pronta para salvar: {photoName}</p>}
         {!photoName && product?.hasPhoto && !removePhoto && (
           <div className="mt-2 flex flex-wrap items-center gap-3">
             <ProductPhoto productId={product.id} name={product.name} className="h-16 w-16 object-cover" />
-            <span className="text-sm text-[var(--dim)]">A foto atual será mantida se você não escolher outra.</span>
+            <span className={dimSmCls}>A foto atual será mantida se você não escolher outra.</span>
             <button type="button" className={ghostBtn} onClick={() => setRemovePhoto(true)}>
               Remover foto
             </button>
@@ -1578,13 +1594,13 @@ function ProductForm({
             role="status"
             aria-label="Conferência do produto"
           >
-            <p className="text-sm font-bold text-[var(--text)]">
+            <p className={boldSmCls}>
               Conferência do produto
               {missing > 0 ? ` — ${missing} ponto(s) pedem atenção` : " — tudo certo"}
             </p>
             <ul className="mt-2 space-y-1 text-sm">
               {checks.map((c) => (
-                <li key={c.text} className={c.ok ? "text-[var(--dim)]" : "font-semibold text-[var(--text)]"}>
+                <li key={c.text} className={c.ok ? "text-[var(--dim)]" : semiboldCls}>
                   {c.ok ? "✓ " : "Atenção — "}
                   {c.text}
                 </li>

@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Check, Copy, Megaphone, Share2 } from "lucide-react";
-import { brl, storeShortLink, boldTitleCls } from "./lib";
+import { brl, referralLink, storeShortLink, boldTitleCls, dimMt1Cls, dimMt2Cls, dimMt3Cls, inputSharedCls } from "./lib";
 import { catalogShareText, storeShareText } from "./StoreShare";
 
 /**
@@ -25,7 +25,8 @@ function categoryLabel(category: string): string {
 export function inviteText(referralCode: string): string {
   return (
     `Olá! Quero te apresentar a RCI — Rede de Consumo Inteligente: uma loja de óculos, suplementos naturais e itens diversos, com cursos gratuitos para quem se cadastra.\n\n` +
-    `Para fazer seu cadastro, abra o site da RCI, toque em Cadastro e informe o meu código de indicação: ${referralCode}. Assim você entra na minha rede.`
+    `Para fazer seu cadastro, abra o meu link de indicação: ${referralLink(referralCode)}\n` +
+    `Você cai direto no cadastro, com o meu código ${referralCode} já preenchido — assim você entra na minha rede.`
   );
 }
 
@@ -169,14 +170,14 @@ export function MateriaisDeVenda({
         <Megaphone size={18} aria-hidden="true" className="text-[var(--gold)]" />
         Materiais de venda prontos
       </h4>
-      <p className="mt-1 text-sm text-[var(--dim)]">
+      <p className={dimMt1Cls}>
         Textos prontos para WhatsApp e redes sociais, já com o seu código de
         indicação{storeSlug ? " e o link da sua loja" : ""} e os produtos e
         preços reais da loja. É só copiar ou enviar — nenhum texto promete
         ganhos ou valores que a RCI não tenha definido.
       </p>
       {copyNote && (
-        <p role="status" className="mt-2 text-sm text-[var(--dim)]">
+        <p role="status" className={dimMt2Cls}>
           {copyNote}
         </p>
       )}
@@ -186,7 +187,7 @@ export function MateriaisDeVenda({
           <select
             value={Math.min(productIdx, products.length - 1)}
             onChange={(e) => setProductIdx(Number(e.target.value))}
-            className="mt-1 w-full border border-[var(--border)] bg-[var(--surface)] px-3 py-2.5 text-[var(--text)]"
+            className={inputSharedCls}
             aria-label="Escolher o produto do material de destaque"
           >
             {products.map((p, i) => (
@@ -233,7 +234,7 @@ export function MateriaisDeVenda({
         ))}
       </div>
       {products.length === 0 && (
-        <p className="mt-3 text-sm text-[var(--dim)]">
+        <p className={dimMt3Cls}>
           Os materiais de produto e de catálogo aparecem quando houver
           produtos reais publicados na loja.
         </p>

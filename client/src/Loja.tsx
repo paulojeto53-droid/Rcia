@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState, type FormEvent } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Clock, Coins, Eye, Glasses, LayoutGrid, Leaf, LifeBuoy, Lock, Mail, MessageCircle, Minus, Network, Package, Plus, Search, Send, Share2, UserPlus, X } from "lucide-react";
 import { api, type ApiResponse } from "./api";
-import { brl, matchesSearchWords, searchWords, whatsappLink, kickerCls, lgTitleCls, dimTextCls, centerDimCls, xlExtraCls, iconTitleCls } from "./lib";
+import { brl, matchesSearchWords, searchWords, whatsappLink, kickerCls, lgTitleCls, dimTextCls, centerDimCls, xlExtraCls, iconTitleCls, dimMt1Cls, dimMt3Cls, dimMt4Cls, dimXsCls, chipBtnCls, boldSmCls, dimSmCls } from "./lib";
 import { QuizRecomendador } from "./Quiz";
 
 export type Product = ApiResponse<
@@ -172,7 +172,7 @@ function ProductCard({
         <p className="mt-auto pt-3 font-display text-lg font-extrabold text-[var(--text)] sm:text-xl">
           <PricePoints product={p} />
         </p>
-        <p className="text-xs font-semibold text-[var(--dim)]">
+        <p className={dimXsCls}>
           {p.stock > 5
             ? `${p.stock} em estoque`
             : p.stock > 0
@@ -222,7 +222,7 @@ function CourseCard({
           Curso {c.courseCategory ? `· ${COURSE_CATEGORY_LABELS[c.courseCategory] ?? c.courseCategory}` : ""}
         </p>
         <h4 className="mt-1 font-display text-lg font-bold text-[var(--text)]">{c.title}</h4>
-        {c.description && <p className="mt-1 text-sm text-[var(--dim)]">{c.description}</p>}
+        {c.description && <p className={dimMt1Cls}>{c.description}</p>}
         <div className="mt-3 space-y-1.5">
           <p>
             <span className="inline-block bg-[var(--accent)] px-2 py-0.5 text-xs font-extrabold uppercase tracking-wide text-[var(--accent-text)]">
@@ -235,7 +235,7 @@ function CourseCard({
               <span className="ml-2 text-sm font-semibold text-[var(--dim)]">{c.hours} horas</span>
             ) : null}
           </p>
-          <p className="text-sm text-[var(--dim)]">
+          <p className={dimSmCls}>
             {c.certificateFeeCents
               ? <>Ao concluir, você só paga a emissão do diploma: <strong className="text-[var(--text)]">{brl.format(c.certificateFeeCents / 100)}</strong>. O curso em si não tem custo.</>
               : <>Ao concluir, você só paga a emissão do diploma. O curso em si não tem custo — o valor da emissão aparece aqui somente quando a RCI o cadastra no Escritório.</>}
@@ -265,7 +265,7 @@ function BookletCard({
         </span>
       </p>
       <h4 className="mt-1 font-display text-lg font-bold text-[var(--text)]">{b.title}</h4>
-      {b.description && <p className="mt-1 text-sm text-[var(--dim)]">{b.description}</p>}
+      {b.description && <p className={dimMt1Cls}>{b.description}</p>}
       <LockedContent onGoRegister={onGoRegister} onGoAccount={onGoAccount} />
     </article>
   );
@@ -593,7 +593,7 @@ export function Loja({
           </p>
         </div>
         {productsQuery.isPending ? (
-          <p className="mt-4 text-sm text-[var(--dim)]">Carregando o quiz…</p>
+          <p className={dimMt4Cls}>Carregando o quiz…</p>
         ) : (
           <QuizRecomendador
             products={products}
@@ -968,7 +968,7 @@ export function Loja({
                   className={
                     learningFilter === f.id
                       ? "bg-[var(--accent)] px-3 py-1.5 text-sm font-bold text-[var(--accent-text)]"
-                      : "border border-[var(--border)] bg-[var(--surface)] px-3 py-1.5 text-sm font-semibold text-[var(--text)]"
+                      : chipBtnCls
                   }
                 >
                   {f.label}
@@ -1012,7 +1012,7 @@ export function Loja({
           </div>
         )}
         {learningQuery.isPending ? (
-          <p className="mt-3 text-sm text-[var(--dim)]">Carregando…</p>
+          <p className={dimMt3Cls}>Carregando…</p>
         ) : allLearning.length === 0 ? (
           <p className="mt-3 max-w-xl text-sm text-[var(--dim)]">
             Nenhum curso ou apostila publicado ainda. Os materiais reais cadastrados
@@ -1384,7 +1384,7 @@ function ProductDetailDialog({
             {product.description}
           </p>
         ) : (
-          <p className="mt-4 text-sm text-[var(--dim)]">
+          <p className={dimMt4Cls}>
             Este produto ainda não tem descrição detalhada cadastrada. Fale com
             a RCI pelo atendimento da loja para saber mais sobre ele.
           </p>
@@ -1402,7 +1402,7 @@ function ProductDetailDialog({
         </p>
 
         <div className="mt-4 flex flex-wrap items-center gap-3">
-          <span className="text-sm font-bold text-[var(--text)]">Quantidade</span>
+          <span className={boldSmCls}>Quantidade</span>
           <div className="flex items-center gap-1" role="group" aria-label="Quantidade">
             <button
               type="button"
@@ -1501,7 +1501,7 @@ function ProductDetailDialog({
                       </span>
                       <span className="mt-1 flex flex-wrap items-center gap-1.5">
                         <StockBadge stock={r.stock} />
-                        <span className="text-xs font-semibold text-[var(--dim)]">
+                        <span className={dimXsCls}>
                           {r.stock > 0 ? `${r.stock} em estoque` : "Esgotado"}
                         </span>
                       </span>

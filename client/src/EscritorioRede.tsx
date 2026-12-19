@@ -1,12 +1,12 @@
-import { useEffect, useMemo, useState, type FormEvent } from "react";
+import { useMemo, useState, type FormEvent } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Copy } from "lucide-react";
 import { actionFields } from "@hatch/space-sdk/fields" with { type: "macro" };
 import { api, type ApiResponse } from "./api";
 import type { Actions } from "../../server/src/actions";
-import { brl, centsToInput, formatDateTime, matchesSearch, officeToken, parseBrlToCents, subTitleCls, boldTitleCls, xl2TitleCls, goldBoxCls } from "./lib";
+import { brl, centsToInput, formatDateTime, matchesSearch, officeToken, parseBrlToCents, subTitleCls, boldTitleCls, xl2TitleCls, goldBoxCls, dimMt1Cls, dimMt2Cls, dimMt3Cls, semiboldCls, dimXsCls, dangerBoldCls, dimSmCls } from "./lib";
 import { cardCls as card, SearchCountRow, ghostBtn, inputCls, labelCls, primaryBtn } from "./Escritorio";
 import { MateriaisDeVenda } from "./Materiais";
+import { ReferralLinkBox } from "./Indicacao";
 import { NetworkTree } from "./ArvoreRede";
 
 const FIELDS = actionFields<typeof Actions>();
@@ -49,14 +49,8 @@ export function RedeSection({ myRole }: { myRole: string }) {
     queryFn: () => api.listPublicKits({}),
   });
   const [notice, setNotice] = useState("");
-  const [copied, setCopied] = useState(false);
   const [commissionFilter, setCommissionFilter] = useState("");
   const [commissionSearch, setCommissionSearch] = useState("");
-  useEffect(() => {
-    if (!copied) return;
-    const t = window.setTimeout(() => setCopied(false), 3000);
-    return () => window.clearTimeout(t);
-  }, [copied]);
   const [directPct, setDirectPct] = useState<string | null>(null);
   const [treePct, setTreePct] = useState<string | null>(null);
   const [productPct, setProductPct] = useState<string | null>(null);
@@ -165,17 +159,6 @@ export function RedeSection({ myRole }: { myRole: string }) {
     );
   });
 
-  async function copyCode() {
-    if (!d) return;
-    try {
-      await navigator.clipboard.writeText(d.myReferralCode);
-      setCopied(true);
-    } catch {
-      setCopied(false);
-      setNotice(`Seu código de indicação é ${d.myReferralCode} — copie manualmente.`);
-    }
-  }
-
   function handleSale(e: FormEvent) {
     e.preventDefault();
     setNotice("");
@@ -254,7 +237,7 @@ export function RedeSection({ myRole }: { myRole: string }) {
         indicações. Afiliados e consultores ganham sobre as
         indicações diretas e as vendas.
       </p>
-      {notice && <p role="status" className="mt-3 text-sm text-[var(--dim)]">{notice}</p>}
+      {notice && <p role="status" className={dimMt3Cls}>{notice}</p>}
       {network.isPending && <p className="mt-4 text-[var(--dim)]">Carregando a rede…</p>}
       {network.isError && (
         <p className="mt-4 text-[var(--danger)]">
@@ -264,37 +247,31 @@ export function RedeSection({ myRole }: { myRole: string }) {
           </button>
         </p>
       )}
+      {/* Meu link de indicação no topo da seção, antes de tudo: copiar ou
+          enviar em um toque, sem caçar. */}
+      {d && (
+        <div className="mt-4">
+          <ReferralLinkBox code={d.myReferralCode} />
+          {myNode?.label && myNode.role !== "owner" && (
+            <p className={dimMt2Cls}>
+              Na árvore de quem te trouxe, você é{" "}
+              <strong className="text-[var(--text)]">{myNode.label}</strong>.
+            </p>
+          )}
+          {myDirect.length > 0 && (
+            <p className={dimMt2Cls}>
+              Direto abaixo de você:{" "}
+              {myDirect
+                .map((n) => `${n.label || n.roleLabel} — ${n.name}`)
+                .join(" · ")}
+            </p>
+          )}
+        </div>
+      )}
       <NextLevelPanel myRole={myRole} />
       <EarningsDeclarationPanel myRole={myRole} />
       {d && (
         <div className="mt-4 space-y-4">
-          {/* Meu código */}
-          <div className={card}>
-            <h4 className={boldTitleCls}>Meu código de indicação</h4>
-            <p className="mt-1 text-sm text-[var(--dim)]">
-              {myNode?.label && myNode.role !== "owner" ? <>Na árvore de quem te trouxe, você é <strong className="text-[var(--text)]">{myNode.label}</strong>. </> : null}
-              Compartilhe seu código: quem se cadastrar informando ele (ou pelo
-              seu link de indicação, que leva este código) entra logo abaixo de
-              você na árvore, com o próximo número do tipo dele.
-            </p>
-            <div className="mt-3 flex flex-wrap items-center gap-2">
-              <span className="bg-[var(--accent-deep)] px-4 py-2.5 font-display text-lg font-extrabold tracking-wider text-white">
-                {d.myReferralCode}
-              </span>
-              <button type="button" className={ghostBtn} onClick={() => void copyCode()}>
-                <Copy size={15} aria-hidden="true" className="mr-1 inline" />
-                {copied ? "Copiado!" : "Copiar código"}
-              </button>
-            </div>
-            {myDirect.length > 0 && (
-              <p className="mt-3 text-sm text-[var(--dim)]">
-                Direto abaixo de você:{" "}
-                {myDirect
-                  .map((n) => `${n.label || n.roleLabel} — ${n.name}`)
-                  .join(" · ")}
-              </p>
-            )}
-          </div>
 
           {/* Materiais de venda do dono: textos prontos com o código dele
               e os produtos reais publicados na loja. */}
@@ -310,7 +287,7 @@ export function RedeSection({ myRole }: { myRole: string }) {
           {/* Árvore */}
           <div className={card}>
             <h4 className={boldTitleCls}>Árvore da rede</h4>
-            <p className="mt-1 text-sm text-[var(--dim)]">
+            <p className={dimMt1Cls}>
               Cada pessoa com o seu papel — Dono, Consultor, Afiliado ou
               Consumidor — e o número dela na rede de quem a indicou (Meu
               Afiliado N, Meu Consultor N, Meu Consumidor N). Toque nas setas
@@ -332,7 +309,7 @@ export function RedeSection({ myRole }: { myRole: string }) {
           {/* Percentuais */}
           <div className={card}>
             <h4 className={boldTitleCls}>Percentuais de comissão</h4>
-            <p className="mt-1 text-sm text-[var(--dim)]">
+            <p className={dimMt1Cls}>
               {d.directBp === 0 && d.ownerTreeBp === 0 && d.ownerProductBp === 0
                 ? "Os percentuais ainda não foram definidos pela RCI: enquanto estiverem em 0%, as vendas são registradas, mas nenhuma comissão é gerada. "
                 : "Estes são os percentuais valendo agora: toda venda registrada já gera as comissões por eles. Um percentual em 0% não gera comissão naquela regra. "}
@@ -385,7 +362,7 @@ export function RedeSection({ myRole }: { myRole: string }) {
           {/* Registrar venda */}
           <div className={card}>
             <h4 className={boldTitleCls}>Registrar venda de kit ou produto</h4>
-            <p className="mt-1 text-sm text-[var(--dim)]">
+            <p className={dimMt1Cls}>
               A venda só pode ser registrada para quem está na rede: escolha a
               pessoa entre os cadastros, o produto ou kit vendido, o valor e a
               data da venda. Ao registrar, o sistema gera as comissões sozinho
@@ -492,7 +469,7 @@ export function RedeSection({ myRole }: { myRole: string }) {
                 <ul className="mt-2 divide-y divide-[var(--border)] border-t border-[var(--border)]">
                   {d.sales.slice(0, 10).map((s) => (
                     <li key={s.id} className="py-2 text-sm">
-                      <span className="font-semibold text-[var(--text)]">{s.buyerName}</span>{" "}
+                      <span className={semiboldCls}>{s.buyerName}</span>{" "}
                       <span className="text-[var(--dim)]">
                         · {s.itemName || (s.kind === "kit" ? "Kit" : "Produto")} · {brl.format(s.amountCents / 100)} · venda em {s.saleDate ? formatSaleDate(s.saleDate) : formatDateTime(s.createdAt)}
                         {s.note && <> · {s.note}</>}
@@ -507,7 +484,7 @@ export function RedeSection({ myRole }: { myRole: string }) {
           {/* Comissões */}
           <div className={card}>
             <h4 className={boldTitleCls}>Comissões geradas</h4>
-            <p className="mt-1 text-sm text-[var(--dim)]">
+            <p className={dimMt1Cls}>
               Resumo de tudo que a rede gerou: o que ainda falta pagar, o que
               já foi pago e o que foi cancelado. Cada comissão nasce como
               “A receber” quando a venda é registrada; quando o valor for pago
@@ -518,7 +495,7 @@ export function RedeSection({ myRole }: { myRole: string }) {
                 <span className={subTitleCls}>
                   {brl.format(d.pendingCents / 100)}
                 </span>
-                <span className="text-xs font-semibold text-[var(--dim)]">
+                <span className={dimXsCls}>
                   a receber · {d.commissions.filter((c) => c.status === "A receber").length} comissão(ões)
                 </span>
               </p>
@@ -526,7 +503,7 @@ export function RedeSection({ myRole }: { myRole: string }) {
                 <span className={subTitleCls}>
                   {brl.format(d.paidCents / 100)}
                 </span>
-                <span className="text-xs font-semibold text-[var(--dim)]">
+                <span className={dimXsCls}>
                   já recebidas · {d.commissions.filter((c) => c.status === "Recebida").length} comissão(ões)
                 </span>
               </p>
@@ -534,7 +511,7 @@ export function RedeSection({ myRole }: { myRole: string }) {
                 <span className={subTitleCls}>
                   {brl.format(d.cancelledCents / 100)}
                 </span>
-                <span className="text-xs font-semibold text-[var(--dim)]">
+                <span className={dimXsCls}>
                   canceladas · {d.commissions.filter((c) => c.status === "Cancelada").length} comissão(ões)
                 </span>
               </p>
@@ -542,13 +519,13 @@ export function RedeSection({ myRole }: { myRole: string }) {
                 <span className={subTitleCls}>
                   {brl.format(d.salesTotalCents / 100)}
                 </span>
-                <span className="text-xs font-semibold text-[var(--dim)]">
+                <span className={dimXsCls}>
                   em vendas registradas · {d.sales.length} venda(s)
                 </span>
               </p>
             </div>
             {d.commissions.length === 0 ? (
-              <p className="mt-3 text-sm text-[var(--dim)]">
+              <p className={dimMt3Cls}>
                 Nenhuma comissão ainda. Elas aparecem aqui quando uma venda de
                 kit ou produto é registrada com os percentuais definidos.
               </p>
@@ -583,13 +560,13 @@ export function RedeSection({ myRole }: { myRole: string }) {
                 {visibleCommissions.length} de {d.commissions.length} comissões
               </SearchCountRow>
               {visibleCommissions.length === 0 ? (
-                <p className="mt-2 text-sm text-[var(--dim)]">Nenhuma comissão nesta busca ou filtro.</p>
+                <p className={dimMt2Cls}>Nenhuma comissão nesta busca ou filtro.</p>
               ) : (
               <ul className="mt-2 divide-y divide-[var(--border)]">
                 {visibleCommissions.map((c) => (
                   <li key={c.id} className="flex flex-wrap items-center gap-2 py-2.5 text-sm">
                     <div className="min-w-48 flex-1">
-                      <p className="font-semibold text-[var(--text)]">
+                      <p className={semiboldCls}>
                         {c.beneficiaryName} <span className="font-normal text-[var(--dim)]">({c.beneficiaryRole})</span>
                       </p>
                       <p className="text-[var(--dim)]">
@@ -597,7 +574,7 @@ export function RedeSection({ myRole }: { myRole: string }) {
                       </p>
                     </div>
                     <span className={boldTitleCls}>{brl.format(c.amountCents / 100)}</span>
-                    <span className={c.status === "Recebida" ? "font-bold text-[var(--ok)]" : c.status === "Cancelada" ? "font-bold text-[var(--danger)]" : "font-bold text-[var(--gold)]"}>
+                    <span className={c.status === "Recebida" ? "font-bold text-[var(--ok)]" : c.status === "Cancelada" ? dangerBoldCls : "font-bold text-[var(--gold)]"}>
                       {c.status}
                     </span>
                     {myRole === "owner" && c.status === "A receber" && (
@@ -675,7 +652,7 @@ function EarningsDeclarationPanel({ myRole }: { myRole: string }) {
       <h4 className={boldTitleCls}>
         Declaração de Ganhos Típicos (a definir)
       </h4>
-      <p className="mt-1 text-sm text-[var(--dim)]">
+      <p className={dimMt1Cls}>
         A Declaração de Ganhos Típicos é o documento em que a empresa mostra,
         com números verdadeiros, quanto as pessoas da rede realmente ganham.
         Na RCI ela <strong className="text-[var(--text)]">só será publicada com os ganhos reais da RCI</strong>,
@@ -685,7 +662,7 @@ function EarningsDeclarationPanel({ myRole }: { myRole: string }) {
         médio, faixa de renda nem percentual de quem ganha o quê.
       </p>
       {progress.isPending && (
-        <p className="mt-3 text-sm text-[var(--dim)]">Carregando a declaração…</p>
+        <p className={dimMt3Cls}>Carregando a declaração…</p>
       )}
       {progress.isError && (
         <p className="mt-3 text-sm text-[var(--danger)]">
@@ -747,12 +724,12 @@ function EarningsDeclarationPanel({ myRole }: { myRole: string }) {
                 {save.isPending ? "Salvando…" : "Salvar declaração"}
               </button>
             ) : (
-              <p className="text-sm text-[var(--dim)]">
+              <p className={dimSmCls}>
                 Só um dono pode escrever e publicar a declaração.
               </p>
             )}
           </form>
-          {notice && <p role="status" className="mt-2 text-sm text-[var(--dim)]">{notice}</p>}
+          {notice && <p role="status" className={dimMt2Cls}>{notice}</p>}
         </>
       )}
     </div>
@@ -878,7 +855,7 @@ function NextLevelPanel({ myRole }: { myRole: string }) {
       <h4 className={boldTitleCls}>
         Plano de carreira (a definir pelos donos)
       </h4>
-      <p className="mt-1 text-sm text-[var(--dim)]">
+      <p className={dimMt1Cls}>
         Aqui fica a estrutura do plano de carreira da RCI: os níveis, a regra
         de avanço de cada um e o percentual de cada nível. Nada vem pronto —
         quem define é um dono, nos campos abaixo, e enquanto nada for
@@ -887,7 +864,7 @@ function NextLevelPanel({ myRole }: { myRole: string }) {
         real de cada afiliado e consultor, calculado das indicações e das
         vendas registradas no site, comparado com as metas definidas aqui.
       </p>
-      {progress.isPending && <p className="mt-3 text-sm text-[var(--dim)]">Carregando o progresso da rede…</p>}
+      {progress.isPending && <p className={dimMt3Cls}>Carregando o progresso da rede…</p>}
       {progress.isError && (
         <p className="mt-3 text-sm text-[var(--danger)]">
           Não foi possível carregar o progresso.{" "}
@@ -987,15 +964,15 @@ function NextLevelPanel({ myRole }: { myRole: string }) {
                 {save.isPending ? "Salvando…" : "Salvar plano de carreira"}
               </button>
             ) : (
-              <p className="text-sm text-[var(--dim)]">Só um dono pode definir o plano de carreira.</p>
+              <p className={dimSmCls}>Só um dono pode definir o plano de carreira.</p>
             )}
           </form>
-          {notice && <p role="status" className="mt-2 text-sm text-[var(--dim)]">{notice}</p>}
+          {notice && <p role="status" className={dimMt2Cls}>{notice}</p>}
 
           <h5 className="mt-5 font-display font-bold text-[var(--text)]">
             Progresso real da rede
           </h5>
-          <p className="mt-1 text-sm text-[var(--dim)]">
+          <p className={dimMt1Cls}>
             Cursos publicados na RCI: {d.publishedCourses}. O site não
             registra a conclusão de cursos por pessoa, então nenhum progresso
             de curso é mostrado por pessoa — só o que existe de verdade entra
@@ -1015,7 +992,7 @@ function NextLevelPanel({ myRole }: { myRole: string }) {
             </p>
           )}
           {d.people.length === 0 ? (
-            <p className="mt-3 text-sm text-[var(--dim)]">
+            <p className={dimMt3Cls}>
               Nenhum afiliado ou consultor cadastrado ainda. O progresso de
               cada pessoa aparece aqui assim que houver cadastros, indicações
               e vendas registradas.
@@ -1025,7 +1002,7 @@ function NextLevelPanel({ myRole }: { myRole: string }) {
               {d.people.map((p) => (
                 <li key={p.id} className="py-3 text-sm">
                   <p>
-                    <span className="font-semibold text-[var(--text)]">{p.name}</span>{" "}
+                    <span className={semiboldCls}>{p.name}</span>{" "}
                     <span className="text-[var(--dim)]">
                       · {p.roleLabel}
                       {p.networkLabel ? ` · ${p.networkLabel}` : ""} · cadastro {p.status}
@@ -1039,17 +1016,17 @@ function NextLevelPanel({ myRole }: { myRole: string }) {
                           <span className="text-sm font-bold text-[var(--dim)]"> de {target.referralsGoal}</span>
                         )}
                       </span>
-                      <span className="text-xs font-semibold text-[var(--dim)]">indicações diretas</span>
+                      <span className={dimXsCls}>indicações diretas</span>
                     </p>
                     <p className="bg-[var(--gold-soft)] px-2 py-2 text-center">
                       <span className={subTitleCls}>{p.subtreeCount}</span>
-                      <span className="text-xs font-semibold text-[var(--dim)]">pessoas na árvore</span>
+                      <span className={dimXsCls}>pessoas na árvore</span>
                     </p>
                     <p className="bg-[var(--gold-soft)] px-2 py-2 text-center">
                       <span className={subTitleCls}>
                         {brl.format(p.salesTotalCents / 100)}
                       </span>
-                      <span className="text-xs font-semibold text-[var(--dim)]">
+                      <span className={dimXsCls}>
                         em {p.salesCount} venda(s) das indicações
                       </span>
                     </p>
@@ -1057,7 +1034,7 @@ function NextLevelPanel({ myRole }: { myRole: string }) {
                       <span className={subTitleCls}>
                         {brl.format(p.commissionsTotalCents / 100)}
                       </span>
-                      <span className="text-xs font-semibold text-[var(--dim)]">comissões registradas</span>
+                      <span className={dimXsCls}>comissões registradas</span>
                     </p>
                   </div>
                   {target?.referralsGoal != null && (

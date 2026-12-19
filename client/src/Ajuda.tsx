@@ -25,12 +25,12 @@ import {
   X,
 } from "lucide-react";
 import type { CompanyInfo } from "./Institucional";
-import { formatDateTime, normalizeSearchText, whatsappLink, secTitleCls, chipStrongCls, leadCls, boldTitleCls, lgTitleCls, dimTextCls, xlTitleCls } from "./lib";
+import { formatDateTime, normalizeSearchText, whatsappLink, secTitleCls, chipStrongCls, leadCls, boldTitleCls, lgTitleCls, dimTextCls, xlTitleCls, dimMt1Cls, dimMt2Cls, dimMt3Cls, dimMt4Cls, inputSharedCls, goldBadgeCls } from "./lib";
 
 const FIELDS = actionFields<typeof Actions>();
 
 const formInputCls =
-  "mt-1 w-full border border-[var(--border)] bg-[var(--surface)] px-3 py-2.5 text-[var(--text)]";
+  inputSharedCls;
 const formLabelCls = "block text-sm font-semibold text-[var(--text)]";
 
 /* Formulário de contato da Central de Ajuda: nome, e-mail, assunto e
@@ -193,7 +193,7 @@ function ticketStatusBadgeCls(status: string): string {
   if (status === "Resolvido") return "bg-[var(--ok)] text-white";
   if (status === "Em atendimento")
     return "bg-[var(--accent)] text-[var(--accent-text)]";
-  return "bg-[var(--gold-strong)] text-[#231a00]";
+  return goldBadgeCls;
 }
 
 type TrackingRequestResult = ApiResponse<
@@ -395,7 +395,7 @@ function TicketTracking() {
                     {t.status}
                   </span>
                 </div>
-                <p className="mt-2 text-sm text-[var(--dim)]">
+                <p className={dimMt2Cls}>
                   Enviado em {formatDateTime(t.createdAt)}
                   {t.updatedAt !== t.createdAt && (
                     <>
@@ -405,7 +405,7 @@ function TicketTracking() {
                   )}
                 </p>
                 <StatusHistory entries={t.history} />
-                <p className="mt-1 text-sm text-[var(--dim)]">
+                <p className={dimMt1Cls}>
                   {t.status === "Resolvido"
                     ? "Este atendimento foi concluído pela equipe. Se precisar de mais alguma coisa, escreva uma nova mensagem no formulário acima."
                     : "A resposta da equipe chega no seu e-mail. Quando a situação mudar, a nova situação aparece aqui."}
@@ -413,7 +413,7 @@ function TicketTracking() {
               </li>
             ))}
           </ul>
-          <p className="mt-4 text-sm text-[var(--dim)]">
+          <p className={dimMt4Cls}>
             O código que você usou não vale de novo. Para consultar outra
             vez, peça um código novo.
           </p>
@@ -495,14 +495,14 @@ function TicketTracking() {
             </p>
           )}
           {delivery === "pending" && (
-            <p role="status" className="mt-3 text-sm text-[var(--dim)]">
+            <p role="status" className={dimMt3Cls}>
               Enviando o código para <strong className="text-[var(--text)]">{submittedEmail}</strong>…
               confira a caixa de entrada e o spam. Esta tela confirma aqui
               mesmo quando o envio sair.
             </p>
           )}
           {delivery === "sent" && (
-            <p role="status" className="mt-3 text-sm text-[var(--dim)]">
+            <p role="status" className={dimMt3Cls}>
               Código enviado para{" "}
               <strong className="text-[var(--text)]">{submittedEmail}</strong>
               {deliveryMinutesAgo > 0
@@ -816,8 +816,8 @@ const TOPICS: Topic[] = [
         link: { label: "Ver a página Rede completa", target: "rede" },
       },
       {
-        q: "Como recebo o meu código de indicação?",
-        a: "Ao se cadastrar, você ganha um código próprio e exclusivo. Ele aparece na sua área em Minha conta, junto com o botão de compartilhar no WhatsApp, suas indicações, sua árvore e suas comissões. Quem se cadastrar informando o seu código entra logo abaixo de você.",
+        q: "Onde fica o meu link de indicação?",
+        a: "Logo no topo da Minha conta, na caixa “Seu link de indicação”, com os botões Copiar meu link e Enviar no WhatsApp — não precisa caçar seção nenhuma. Quem abrir o seu link cai direto no cadastro com o seu código já preenchido e entra logo abaixo de você na sua rede. Para o dono, o link fica no topo da Visão geral do Escritório (e também no topo da seção Rede e comissões).",
         link: { label: "Abrir a Minha conta", target: "conta" },
       },
       {
@@ -1041,7 +1041,7 @@ export function Ajuda({
             </button>
           )}
         </div>
-        <p className="mt-2 text-sm text-[var(--dim)]">
+        <p className={dimMt2Cls}>
           A busca não liga para acentos: “comissao” acha “comissão”, e
           “certificado” acha a resposta do diploma.
         </p>
@@ -1095,7 +1095,7 @@ export function Ajuda({
               <topic.Icon size={24} aria-hidden="true" className="text-[var(--gold)]" />
               {topic.label}
             </h2>
-            <p className="mt-1 text-sm text-[var(--dim)]">{topic.intro}</p>
+            <p className={dimMt1Cls}>{topic.intro}</p>
             <div className="mt-4 space-y-2">
               {topic.visible.map((item) => {
                 const link = item.link;

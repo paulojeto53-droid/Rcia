@@ -1,13 +1,14 @@
 import { lazy, Suspense, useEffect, useState, type FormEvent } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Check, Clock, Copy, Eye, EyeOff, Share2, ShieldCheck } from "lucide-react";
+import { Check, Clock, Copy, Eye, EyeOff, ShieldCheck } from "lucide-react";
 import { actionFields } from "@hatch/space-sdk/fields" with { type: "macro" };
 import { api, type ApiResponse } from "./api";
 import type { Actions } from "../../server/src/actions";
-import { brl, formatDateTime, STORE_TYPE_LABELS, STORE_TYPES, type StoreType, linkCls, statNumCls, alertDangerCls, cardBoxCls, chipStrongCls, alertDangerMtCls, chipPlainCls, kickerCls, boldTitleCls, lgTitleCls, xl2TitleCls, centerDimCls, xlTitleCls, goldBoxCls } from "./lib";
+import { brl, formatDateTime, STORE_TYPE_LABELS, STORE_TYPES, type StoreType, linkCls, statNumCls, alertDangerCls, cardBoxCls, chipStrongCls, alertDangerMtCls, chipPlainCls, kickerCls, boldTitleCls, lgTitleCls, xl2TitleCls, centerDimCls, xlTitleCls, goldBoxCls, dimMt1Cls, dimMt2Cls, dimMt3Cls, semiboldCls, dimXsCls, chipBtnCls, boldSmCls, goldBadgeCls, dangerBoldCls, dimSmCls } from "./lib";
 import { catalogShareText, StoreShareButtons } from "./StoreShare";
 import { NetworkTree } from "./ArvoreRede";
-import { inviteText, MateriaisDeVenda } from "./Materiais";
+import { MateriaisDeVenda } from "./Materiais";
+import { ReferralLinkBox } from "./Indicacao";
 import { EmailFailureHelp, EmailServiceBanner } from "./EmailAvisos";
 import { StatusHistory } from "./Historico";
 // O pagamento Pix (QR Code) carrega sob demanda: só quando a pessoa tem
@@ -38,7 +39,7 @@ function ticketStatusBadgeCls(status: string): string {
   if (status === "Resolvido") return "bg-[var(--ok)] text-white";
   if (status === "Em atendimento")
     return "bg-[var(--accent)] text-[var(--accent-text)]";
-  return "bg-[var(--gold-strong)] text-[#231a00]";
+  return goldBadgeCls;
 }
 
 /* Botão de copiar a chave Pix de uma cobrança que tem a chave guardada mas
@@ -153,7 +154,7 @@ export function Conta({
           <h1 className={xl2TitleCls}>
             Olá, {session.name.split(" ")[0] || "bem-vindo(a)"}!
           </h1>
-          <p className="mt-1 text-sm text-[var(--dim)]">
+          <p className={dimMt1Cls}>
             {session.name}
             {session.profile && <> · {session.profile}</>}
             {session.registrationStatus && (
@@ -200,7 +201,7 @@ export function Conta({
           Minhas cobranças
         </h3>
         {session.boletos.length === 0 ? (
-          <p className="mt-2 text-sm text-[var(--dim)]">
+          <p className={dimMt2Cls}>
             Nenhuma cobrança no seu e-mail até agora. Quando a RCI gerar uma
             cobrança para você — por Pix ou no cartão —, ela chega no seu
             e-mail ({officialEmail ? `enviado de ${officialEmail}` : "do e-mail oficial da RCI"}) e também aparece aqui.
@@ -234,7 +235,7 @@ export function Conta({
                 className={
                   chargesFilter === f.id
                     ? "bg-[var(--accent)] px-3 py-1.5 text-sm font-bold text-[var(--accent-text)]"
-                    : "border border-[var(--border)] bg-[var(--surface)] px-3 py-1.5 text-sm font-semibold text-[var(--text)]"
+                    : chipBtnCls
                 }
               >
                 {f.label}
@@ -242,7 +243,7 @@ export function Conta({
             ))}
           </div>
           {visibleCharges.length === 0 ? (
-            <p className="mt-3 text-sm text-[var(--dim)]">Nenhuma cobrança neste filtro.</p>
+            <p className={dimMt3Cls}>Nenhuma cobrança neste filtro.</p>
           ) : (
           <>
           <p className="mt-3 text-sm font-semibold text-[var(--text)]" role="status">
@@ -271,7 +272,7 @@ export function Conta({
                     ? "bg-[var(--surface-alt)] text-[var(--dim)]"
                     : isOverdue
                       ? "bg-[var(--danger)] text-white"
-                      : "bg-[var(--gold-strong)] text-[#231a00]";
+                      : goldBadgeCls;
               return (
               <li
                 key={b.id}
@@ -298,20 +299,20 @@ export function Conta({
                     </span>
                   )}
                 </div>
-                <p className="mt-2 text-sm text-[var(--dim)]">
+                <p className={dimMt2Cls}>
                   {b.dueDate ? (
                     <>Vencimento: {b.dueDate}</>
                   ) : (
                     "Sem data de vencimento registrada"
                   )}
                   {isOverdue && (
-                    <span className="font-bold text-[var(--danger)]">
+                    <span className={dangerBoldCls}>
                       {" "}· já venceu — pague ou fale com a RCI
                     </span>
                   )}
                 </p>
                 <p className="mt-1.5 text-sm">
-                  <span className="font-semibold text-[var(--text)]">Status do pagamento: </span>
+                  <span className={semiboldCls}>Status do pagamento: </span>
                   {b.status === "Pago" ? (
                     <span className="font-semibold text-[var(--ok)]">
                       Pago — pagamento confirmado, nada mais a fazer.
@@ -347,7 +348,7 @@ export function Conta({
                   )}
                 </p>
                 <p className="mt-1.5 text-sm">
-                  <span className="font-semibold text-[var(--text)]">E-mail da cobrança: </span>
+                  <span className={semiboldCls}>E-mail da cobrança: </span>
                   {b.emailStatus === "Enviado" ? (
                     <span className="font-semibold text-[var(--ok)]">
                       Enviado{b.sentAt ? ` em ${formatDateTime(b.sentAt)}` : ""}
@@ -400,7 +401,7 @@ export function Conta({
                     </p>
                   </div>
                 ) : b.pixPayload ? (
-                  <Suspense fallback={<p className="mt-3 text-sm text-[var(--dim)]">Carregando o pagamento Pix…</p>}>
+                  <Suspense fallback={<p className={dimMt3Cls}>Carregando o pagamento Pix…</p>}>
                     <PixPayment payload={b.pixPayload} payerName={b.payerName} amountCents={b.amountCents} />
                   </Suspense>
                 ) : b.pixKey ? (
@@ -418,7 +419,7 @@ export function Conta({
                     </p>
                   </div>
                 ) : (
-                  <p className="mt-2 text-sm text-[var(--dim)]">
+                  <p className={dimMt2Cls}>
                     Esta cobrança ainda está sem o QR Code Pix. Fale com a RCI
                     no atendimento para combinar o pagamento.
                   </p>
@@ -441,7 +442,7 @@ export function Conta({
         <h1 className={xl2TitleCls}>
           Minha conta
         </h1>
-        <p className="mt-1 text-sm text-[var(--dim)]">
+        <p className={dimMt1Cls}>
           Entre com o e-mail do seu cadastro e a sua senha para ver suas
           cobranças, seus cursos, sua rede e a sua loja.
         </p>
@@ -906,7 +907,7 @@ function RecoverForm({
             Trocar e-mail
           </button>
         </div>
-        <p className="text-sm text-[var(--dim)]">
+        <p className={dimSmCls}>
           Não chegou? Confira o spam e toque em <strong>Reenviar código</strong>:
           se um código novo for gerado, o anterior para de valer — use sempre
           o código do e-mail mais recente.
@@ -1027,7 +1028,7 @@ function RecoverForm({
 
   return (
     <form onSubmit={handleRequest} className="mt-5 space-y-4" noValidate>
-      <p className="text-sm text-[var(--dim)]">
+      <p className={dimSmCls}>
         Serve para recuperar a senha esquecida e para o primeiro acesso de quem
         se cadastrou antes, ainda sem senha. O código chega sozinho no seu e-mail, enviado
         automaticamente do e-mail oficial da RCI
@@ -1042,7 +1043,7 @@ function RecoverForm({
         </li>
         <li>Digite o código aqui e crie a sua senha. Pronto: depois é só entrar.</li>
       </ol>
-      <p className="text-sm text-[var(--dim)]">
+      <p className={dimSmCls}>
         Se o e-mail informado não tiver cadastro na RCI, nenhum código é
         gerado e esta tela avisa na hora.
       </p>
@@ -1108,7 +1109,7 @@ function WelcomeTrail({
   if (progress.isPending) {
     return (
       <div id="boas-vindas" className={boxCls}>
-        <p className="text-sm text-[var(--dim)]">Carregando sua trilha de boas-vindas…</p>
+        <p className={dimSmCls}>Carregando sua trilha de boas-vindas…</p>
       </div>
     );
   }
@@ -1124,7 +1125,7 @@ function WelcomeTrail({
       <h3 className={xlTitleCls}>
         Trilha de boas-vindas · seus primeiros 7 dias
       </h3>
-      <p className="mt-1 text-sm text-[var(--dim)]">
+      <p className={dimMt1Cls}>
         Um roteiro simples para você começar bem na RCI: um passo por dia, na
         ordem. Marque cada dia quando terminar — seu progresso fica salvo na
         sua conta e aparece igual em qualquer aparelho.
@@ -1137,11 +1138,11 @@ function WelcomeTrail({
         >
           <div className="h-2.5 bg-[var(--accent)]" style={{ width: `${pctDone}%` }} />
         </div>
-        <span className="text-sm font-bold text-[var(--text)]">
+        <span className={boldSmCls}>
           {d.doneCount} de {d.steps.length} dias
         </span>
       </div>
-      <p className="mt-3 text-sm text-[var(--dim)]">
+      <p className={dimMt3Cls}>
         Seus números reais até agora: {h.directReferrals} indicação(ões)
         direta(s) · {h.salesCount} venda(s) registrada(s) das suas indicações ·{" "}
         {h.quotesCount} orçamento(s) no seu telefone · {h.publishedCourses}{" "}
@@ -1323,7 +1324,7 @@ function AccountSummary({
     "block text-xs font-extrabold uppercase tracking-wide text-[var(--gold)]";
   const cardValue =
     "mt-1 block font-display text-2xl font-extrabold text-[var(--text)]";
-  const cardSub = "text-xs font-semibold text-[var(--dim)]";
+  const cardSub = dimXsCls;
 
   return (
     <div
@@ -1333,7 +1334,7 @@ function AccountSummary({
       <h3 className={xlTitleCls}>
         Resumo da sua conta
       </h3>
-      <p className="mt-1 text-sm text-[var(--dim)]">
+      <p className={dimMt1Cls}>
         {isConsumer
           ? "Suas compras, seus orçamentos, suas cobranças, seus cursos e a sua rede em um só lugar — toque em um bloco para ir direto à seção completa."
           : "Sua loja, sua rede, suas comissões, suas cobranças, seus cursos e sua trilha de boas-vindas em um só lugar — toque em um bloco para ir direto à seção completa."}
@@ -1469,7 +1470,7 @@ function AccountSummary({
         )}
       </div>
       {area.isPending && (
-        <p className="mt-3 text-sm text-[var(--dim)]">
+        <p className={dimMt3Cls}>
           Carregando o resumo da sua rede, das suas comissões e dos seus
           cursos…
         </p>
@@ -1503,7 +1504,7 @@ function MySupportTickets({
       <h3 className={xlTitleCls}>
         Meus atendimentos
       </h3>
-      <p className="mt-1 text-sm text-[var(--dim)]">
+      <p className={dimMt1Cls}>
         As mensagens que você enviou pela Central de Ajuda com o e-mail
         desta conta, com a situação de cada uma:{" "}
         <strong className="text-[var(--text)]">Novo</strong>,{" "}
@@ -1513,11 +1514,11 @@ function MySupportTickets({
         mudança. A resposta da equipe chega no seu e-mail.
       </p>
       {query.isPending ? (
-        <p className="mt-3 text-sm text-[var(--dim)]">
+        <p className={dimMt3Cls}>
           Carregando os seus atendimentos…
         </p>
       ) : query.isError ? (
-        <p className="mt-3 text-sm text-[var(--dim)]">
+        <p className={dimMt3Cls}>
           Não foi possível carregar os seus atendimentos agora.{" "}
           <button
             type="button"
@@ -1528,7 +1529,7 @@ function MySupportTickets({
           </button>
         </p>
       ) : tickets.length === 0 ? (
-        <p className="mt-3 text-sm text-[var(--dim)]">
+        <p className={dimMt3Cls}>
           Você ainda não tem nenhum atendimento com este e-mail. Quando
           escrever pelo formulário da Central de Ajuda usando o e-mail
           desta conta, a sua mensagem e a situação dela aparecem aqui.
@@ -1570,7 +1571,7 @@ function MySupportTickets({
                 <p className="mt-2 whitespace-pre-wrap text-sm leading-relaxed text-[var(--text)]">
                   {t.message}
                 </p>
-                <p className="mt-2 text-sm text-[var(--dim)]">
+                <p className={dimMt2Cls}>
                   Enviado em {formatDateTime(t.createdAt)}
                   {t.updatedAt !== t.createdAt && (
                     <>
@@ -1600,21 +1601,7 @@ function AffiliateArea({
   boletos: ChargeRow[];
   onGoRegister?: () => void;
 }) {
-  const [copied, setCopied] = useState(false);
-  const [copyNote, setCopyNote] = useState("");
-  const [inviteCopied, setInviteCopied] = useState(false);
-  const [inviteCopyNote, setInviteCopyNote] = useState("");
   const [refFilter, setRefFilter] = useState<"todas" | "Aprovado" | "Pendente" | "Recusado">("todas");
-  useEffect(() => {
-    if (!copied) return;
-    const t = window.setTimeout(() => setCopied(false), 3000);
-    return () => window.clearTimeout(t);
-  }, [copied]);
-  useEffect(() => {
-    if (!inviteCopied) return;
-    const t = window.setTimeout(() => setInviteCopied(false), 3000);
-    return () => window.clearTimeout(t);
-  }, [inviteCopied]);
   const area = useQuery({
     queryKey: ["affiliate-area", email],
     queryFn: () => api.getAffiliateArea({ email, password }),
@@ -1653,38 +1640,13 @@ function AffiliateArea({
     (q) => q.status === "Novo" || q.status === "Em análise",
   ).length;
 
-  async function copyCode() {
-    if (!d) return;
-    try {
-      await navigator.clipboard.writeText(d.referralCode);
-      setCopied(true);
-      setCopyNote("");
-    } catch {
-      setCopied(false);
-      setCopyNote(`Copie seu código manualmente: ${d.referralCode}`);
-    }
-  }
-
-  async function copyInvite() {
-    if (!d) return;
-    try {
-      await navigator.clipboard.writeText(inviteText(d.referralCode));
-      setInviteCopied(true);
-      setInviteCopyNote("");
-    } catch {
-      setInviteCopied(false);
-      setInviteCopyNote(
-        "Não foi possível copiar automaticamente — o convite completo está na seção Materiais de venda, logo abaixo.",
-      );
-    }
-  }
-
   const box =
     "mt-6 rounded-[10px] border border-[var(--border)] bg-[var(--surface)] shadow-sm px-5 py-5 scroll-mt-36";
 
   // Menu rápido da conta: uma faixa fixa com as seções da área da pessoa,
   // na mesma ordem em que elas aparecem na página — cada área em um toque.
   const menuItems: { href: string; label: string }[] = [
+    { href: "#meu-link", label: "Meu link de indicação" },
     { href: "#resumo-conta", label: "Resumo" },
     { href: "#boas-vindas", label: "Boas-vindas" },
     { href: "#minha-rede", label: "Minha rede" },
@@ -1714,7 +1676,7 @@ function AffiliateArea({
         title: "A receber",
         rows: d.commissions.filter((c) => c.status === "A receber"),
         total: d.pendingCents,
-        badgeCls: "bg-[var(--gold-strong)] text-[#231a00]",
+        badgeCls: goldBadgeCls,
         emptyText: "Nenhuma comissão a receber no momento.",
       },
       {
@@ -1753,13 +1715,18 @@ function AffiliateArea({
           ))}
         </nav>
       </div>
+      {/* O link de indicação logo no topo da conta: copiar ou enviar em
+          um toque, sem rolar a página nem caçar seção. */}
+      <div id="meu-link" className="scroll-mt-36">
+        <ReferralLinkBox code={d.referralCode} className="mt-4" />
+      </div>
       <WelcomeTrail email={email} password={password} boxCls={box} />
 
       <div id="minha-rede" className={box}>
         <h3 id="minha-rede-title" className={xlTitleCls}>
           Minha rede {d.networkLabel && <span className="text-[var(--gold)]">· {d.networkLabel}</span>}
         </h3>
-        <p className="mt-1 text-sm text-[var(--dim)]">
+        <p className={dimMt1Cls}>
           {d.sponsorName
             ? <>Quem te indicou: <strong className="text-[var(--text)]">{d.sponsorName}</strong>. </>
             : null}
@@ -1767,44 +1734,14 @@ function AffiliateArea({
             ? "Esta é a sua área exclusiva: seu código de indicação, quem você indicou e a sua rede — só os seus dados."
             : "Esta é a sua área exclusiva: seu código de indicação, suas indicações, sua rede e suas comissões — só os seus dados."}
         </p>
-        <p className="mt-3 text-sm font-semibold text-[var(--text)]">Seu código de indicação</p>
-        <div className="mt-1.5 flex flex-wrap items-center gap-2">
-          <span className="bg-[var(--accent-deep)] px-4 py-2.5 font-display text-lg font-extrabold tracking-wider text-white">
-            {d.referralCode}
-          </span>
-          <button
-            type="button"
-            onClick={() => void copyCode()}
-            className="border border-[var(--border)] px-4 py-2 text-sm font-semibold text-[var(--text)]"
-          >
-            <Copy size={15} aria-hidden="true" className="mr-1 inline" />
-            {copied ? "Copiado!" : "Copiar código"}
-          </button>
-          <a
-            href={`https://wa.me/?text=${encodeURIComponent(inviteText(d.referralCode))}`}
-            target="_blank"
-            rel="noreferrer"
-            className="border border-[var(--border)] px-4 py-2 text-sm font-semibold text-[var(--text)]"
-          >
-            <Share2 size={15} aria-hidden="true" className="mr-1 inline" />
-            Compartilhar no WhatsApp
-          </a>
-          <button
-            type="button"
-            onClick={() => void copyInvite()}
-            className="border border-[var(--border)] px-4 py-2 text-sm font-semibold text-[var(--text)]"
-          >
-            <Copy size={15} aria-hidden="true" className="mr-1 inline" />
-            {inviteCopied ? "Convite copiado!" : "Copiar convite completo"}
-          </button>
-        </div>
-        {copyNote && <p className="mt-2 text-sm text-[var(--dim)]" role="status">{copyNote}</p>}
-        {inviteCopyNote && <p className="mt-2 text-sm text-[var(--dim)]" role="status">{inviteCopyNote}</p>}
-        <p className="mt-2 text-sm text-[var(--dim)]">
-          Compartilhe este código: quem se cadastrar informando ele (ou pelo seu
-          link de indicação) entra logo abaixo de você na sua árvore, com o
-          próximo número do perfil dela — Meu Afiliado, Meu Consultor ou Meu
-          Consumidor.
+        <p className={dimMt3Cls}>
+          Seu código é <strong className="text-[var(--text)]">{d.referralCode}</strong> —
+          para convidar, use a caixa{" "}
+          <a href="#meu-link" className="font-bold text-[var(--text)] underline underline-offset-2">
+            “Seu link de indicação”
+          </a>{" "}
+          no topo desta página: quem se cadastrar pelo link entra logo abaixo
+          de você, com o próximo número do perfil dela.
         </p>
         {isConsumer && (
           <div className="mt-3 border border-[var(--gold)] bg-[var(--gold-soft)] px-4 py-3 text-sm text-[var(--text)]">
@@ -1856,23 +1793,23 @@ function AffiliateArea({
         <div className="mt-4 grid grid-cols-2 gap-3 text-center sm:grid-cols-3">
           <p className="bg-[var(--gold-soft)] px-2 py-3">
             <span className={statNumCls}>{d.directReferrals.length}</span>
-            <span className="text-xs font-semibold text-[var(--dim)]">indicações diretas</span>
+            <span className={dimXsCls}>indicações diretas</span>
           </p>
           <p className="bg-[var(--gold-soft)] px-2 py-3">
             <span className={statNumCls}>{d.subtreeCount}</span>
-            <span className="text-xs font-semibold text-[var(--dim)]">pessoas na sua árvore</span>
+            <span className={dimXsCls}>pessoas na sua árvore</span>
           </p>
           {isConsumer ? (
             <>
               <p className="bg-[var(--gold-soft)] px-2 py-3">
                 <span className={statNumCls}>{purchasesCount}</span>
-                <span className="text-xs font-semibold text-[var(--dim)]">
+                <span className={dimXsCls}>
                   suas compras · {brl.format(purchasesTotalCents / 100)}
                 </span>
               </p>
               <p className="bg-[var(--gold-soft)] px-2 py-3">
                 <span className={statNumCls}>{d.myQuotes.length}</span>
-                <span className="text-xs font-semibold text-[var(--dim)]">
+                <span className={dimXsCls}>
                   seus orçamentos{openQuotesCount > 0 ? ` · ${openQuotesCount} em aberto` : ""}
                 </span>
               </p>
@@ -1881,29 +1818,29 @@ function AffiliateArea({
             <>
               <p className="bg-[var(--gold-soft)] px-2 py-3">
                 <span className={statNumCls}>{brl.format(d.pendingCents / 100)}</span>
-                <span className="text-xs font-semibold text-[var(--dim)]">comissões a receber</span>
+                <span className={dimXsCls}>comissões a receber</span>
               </p>
               <p className="bg-[var(--gold-soft)] px-2 py-3">
                 <span className={statNumCls}>{brl.format(d.paidCents / 100)}</span>
-                <span className="text-xs font-semibold text-[var(--dim)]">comissões já recebidas</span>
+                <span className={dimXsCls}>comissões já recebidas</span>
               </p>
             </>
           )}
           <p className="bg-[var(--gold-soft)] px-2 py-3">
             <span className={statNumCls}>{d.businessReferrals.length}</span>
-            <span className="text-xs font-semibold text-[var(--dim)]">negócios B2B indicados</span>
+            <span className={dimXsCls}>negócios B2B indicados</span>
           </p>
           <p className="bg-[var(--gold-soft)] px-2 py-3">
             <span className={statNumCls}>
               {d.businessReferrals.filter((b) => b.status === "Contrato fechado").length}
             </span>
-            <span className="text-xs font-semibold text-[var(--dim)]">contratos B2B fechados</span>
+            <span className={dimXsCls}>contratos B2B fechados</span>
           </p>
         </div>
         <h4 className="mt-5 font-display font-bold text-[var(--text)]">
           Árvore da sua rede
         </h4>
-        <p className="mt-1 text-sm text-[var(--dim)]">
+        <p className={dimMt1Cls}>
           Você no topo e todas as pessoas abaixo de você — não só as
           indicações diretas —, cada uma com o seu papel (Afiliado, Consultor
           ou Consumidor) e o número dela na rede de quem a indicou: Meu
@@ -1916,7 +1853,7 @@ function AffiliateArea({
           emptyText="Sua árvore ainda não aparece aqui. Quando alguém se cadastrar pelo seu código, a pessoa entra na sua árvore com o papel e o número dela."
         />
         {d.tree.length <= 1 && (
-          <p className="mt-2 text-sm text-[var(--dim)]">
+          <p className={dimMt2Cls}>
             Ainda não há ninguém abaixo de você na árvore. Compartilhe seu
             código de indicação para sua rede começar a crescer.
           </p>
@@ -1936,13 +1873,13 @@ function AffiliateArea({
       <div id="minhas-indicacoes" className={box}>
         <h4 className={boldTitleCls}>Minhas indicações diretas</h4>
         {d.directReferrals.length === 0 ? (
-          <p className="mt-2 text-sm text-[var(--dim)]">
+          <p className={dimMt2Cls}>
             Ninguém se cadastrou pelo seu código ainda. Compartilhe seu código
             para sua árvore começar a crescer.
           </p>
         ) : (
           <>
-            <p className="mt-1 text-sm text-[var(--dim)]">
+            <p className={dimMt1Cls}>
               {d.directReferrals.length}{" "}
               {d.directReferrals.length === 1 ? "pessoa indicada" : "pessoas indicadas"} por você, cada uma com o número dela na sua rede:
               {(
@@ -1987,7 +1924,7 @@ function AffiliateArea({
                     className={
                       refFilter === f.id
                         ? "bg-[var(--accent)] px-3 py-1.5 text-sm font-bold text-[var(--accent-text)]"
-                        : "border border-[var(--border)] bg-[var(--surface)] px-3 py-1.5 text-sm font-semibold text-[var(--text)]"
+                        : chipBtnCls
                     }
                   >
                     {f.label} · {f.count}
@@ -2000,20 +1937,20 @@ function AffiliateArea({
                   ? d.directReferrals
                   : d.directReferrals.filter((r) => r.status === refFilter);
               return visible.length === 0 ? (
-                <p className="mt-3 text-sm text-[var(--dim)]">Nenhuma indicação nesta situação.</p>
+                <p className={dimMt3Cls}>Nenhuma indicação nesta situação.</p>
               ) : (
                 <ul className="mt-2 divide-y divide-[var(--border)]">
                   {visible.map((r) => (
                     <li key={`${r.label}-${r.name}`} className="py-2 text-sm">
                       <span className="font-bold text-[var(--gold)]">{r.label || r.profile}</span>{" "}
-                      <span className="font-semibold text-[var(--text)]">{r.name}</span>{" "}
+                      <span className={semiboldCls}>{r.name}</span>{" "}
                       <span className="text-[var(--dim)]">· {r.profile} · </span>
                       <span
                         className={
                           r.status === "Aprovado"
                             ? "font-bold text-[var(--ok)]"
                             : r.status === "Recusado"
-                              ? "font-bold text-[var(--danger)]"
+                              ? dangerBoldCls
                               : "font-bold text-[var(--gold)]"
                         }
                       >
@@ -2033,7 +1970,7 @@ function AffiliateArea({
         <h4 className={boldTitleCls}>
           Minhas indicações de negócios (B2B)
         </h4>
-        <p className="mt-1 text-sm text-[var(--dim)]">
+        <p className={dimMt1Cls}>
           Os negócios que você indicou pelo formulário da página Rede —
           maquininha, plataforma digital, seguro ou telecom — com a situação
           real do acompanhamento no Escritório e o histórico de cada
@@ -2042,7 +1979,7 @@ function AffiliateArea({
           informando o seu código.
         </p>
         {d.businessReferrals.length === 0 ? (
-          <p className="mt-2 text-sm text-[var(--dim)]">
+          <p className={dimMt2Cls}>
             Você ainda não indicou nenhum negócio. Quando indicar, ele
             aparece aqui com a situação: Novo, Em contato, Em negociação,
             Contrato fechado ou Não fechou.
@@ -2086,7 +2023,7 @@ function AffiliateArea({
               <li key={b.id} className="py-2.5 text-sm">
                 <div className="flex flex-wrap items-center gap-2">
                   <span className="min-w-44 flex-1">
-                    <span className="font-semibold text-[var(--text)]">{b.businessName}</span>{" "}
+                    <span className={semiboldCls}>{b.businessName}</span>{" "}
                     <span className="text-[var(--dim)]">
                       · {b.businessTypeLabel} · contato: {b.contact} · indicado em{" "}
                       {formatDateTime(b.createdAt)}
@@ -2138,7 +2075,7 @@ function AffiliateArea({
           </span>
         </h4>
         {d.commissions.length === 0 ? (
-          <p className="mt-2 text-sm text-[var(--dim)]">
+          <p className={dimMt2Cls}>
             Nenhuma comissão ainda. Quando alguém da sua rede comprar um kit ou
             produto, a comissão aparece aqui com o valor e a situação do
             pagamento.
@@ -2162,7 +2099,7 @@ function AffiliateArea({
                   {g.rows.map((c) => (
                     <li key={c.id} className="flex flex-wrap items-center gap-2 py-2 text-sm">
                       <span className="min-w-44 flex-1">
-                        <span className="font-semibold text-[var(--text)]">{c.reason}</span>{" "}
+                        <span className={semiboldCls}>{c.reason}</span>{" "}
                         <span className="text-[var(--dim)]">
                           · {c.sourceName} · venda de {brl.format(c.saleAmountCents / 100)}
                           {c.percentBp > 0 ? ` · ${formatPercentBp(c.percentBp)}` : ""} ·{" "}
@@ -2186,21 +2123,21 @@ function AffiliateArea({
       <div id="meus-orcamentos" className={box}>
         <h4 className={boldTitleCls}>Meus orçamentos e vendas</h4>
         {d.myQuotes.length === 0 ? (
-          <p className="mt-2 text-sm text-[var(--dim)]">
+          <p className={dimMt2Cls}>
             Nenhum orçamento feito com o seu telefone até agora.
           </p>
         ) : (
           <ul className="mt-2 divide-y divide-[var(--border)]">
             {d.myQuotes.map((q) => (
               <li key={q.id} className="py-2 text-sm">
-                <span className="font-semibold text-[var(--text)]">{q.need || "Orçamento"}</span>{" "}
+                <span className={semiboldCls}>{q.need || "Orçamento"}</span>{" "}
                 <span className="text-[var(--dim)]">· {brl.format(q.totalCents / 100)} · </span>
                 <span
                   className={
                     q.status === "Concluído"
                       ? "font-bold text-[var(--ok)]"
                       : q.status === "Cancelado"
-                        ? "font-bold text-[var(--danger)]"
+                        ? dangerBoldCls
                         : "font-bold text-[var(--gold)]"
                   }
                 >
@@ -2224,7 +2161,7 @@ function AffiliateArea({
             </span>
           )}
         </h4>
-        <p className="mt-1 text-sm text-[var(--dim)]">
+        <p className={dimMt1Cls}>
           Tudo que você já comprou na RCI: as cobranças suas que já foram
           pagas (compra direta na loja e cobranças quitadas) e as vendas
           que a RCI registrou no seu nome. Cobrança ainda em aberto não é
@@ -2232,7 +2169,7 @@ function AffiliateArea({
           abaixo.
         </p>
         {purchasesCount === 0 ? (
-          <p className="mt-2 text-sm text-[var(--dim)]">
+          <p className={dimMt2Cls}>
             Nenhuma compra concluída no seu nome até agora. Quando você
             comprar na loja e o pagamento for confirmado, ou a RCI
             registrar uma venda no seu nome, a compra aparece aqui.
@@ -2243,7 +2180,7 @@ function AffiliateArea({
               <ul className="mt-2 divide-y divide-[var(--border)]">
                 {paidCharges.map((b) => (
                   <li key={`charge-${b.id}`} className="py-2 text-sm">
-                    <span className="font-semibold text-[var(--text)]">
+                    <span className={semiboldCls}>
                       {b.description || "Compra na RCI"}
                     </span>{" "}
                     <span className="text-[var(--dim)]">
@@ -2264,7 +2201,7 @@ function AffiliateArea({
               <ul className="mt-2 divide-y divide-[var(--border)]">
                 {d.myPurchases.map((p, i) => (
                   <li key={`sale-${p.createdAt}-${i}`} className="py-2 text-sm">
-                    <span className="font-semibold text-[var(--text)]">
+                    <span className={semiboldCls}>
                       {p.itemName ||
                         (p.kind === "kit" ? "Compra de kit" : "Compra de produto")}
                     </span>{" "}
@@ -2288,7 +2225,7 @@ function AffiliateArea({
           <h4 className={boldTitleCls}>
             Cursos e apostilas liberados para você
           </h4>
-          <p className="mt-1 text-sm text-[var(--dim)]">
+          <p className={dimMt1Cls}>
             Você já fez o cadastro e entrou na sua conta, por isso o conteúdo
             completo aparece aqui. Na vitrine pública, quem ainda não se
             cadastrou vê só o título, a categoria e a apresentação. Marque
@@ -2362,12 +2299,12 @@ function LearningProgressList({
   return (
     <div>
       {progress.isPending && (
-        <p className="mt-3 text-sm text-[var(--dim)]">
+        <p className={dimMt3Cls}>
           Carregando seu progresso nos cursos…
         </p>
       )}
       {progress.isError && (
-        <p className="mt-3 text-sm text-[var(--dim)]" role="status">
+        <p className={dimMt3Cls} role="status">
           Não foi possível carregar seu progresso agora — os cursos continuam
           liberados abaixo.{" "}
           <button
@@ -2420,7 +2357,7 @@ function LearningProgressList({
                     {l.hours ? <span className="ml-2">{l.hours} horas</span> : null}
                   </p>
                   {!p?.completed && (
-                    <p className="text-sm text-[var(--dim)]">
+                    <p className={dimSmCls}>
                       {l.certificateFeeCents ? (
                         <>
                           Diploma ao concluir: você só paga a emissão —{" "}
@@ -2457,7 +2394,7 @@ function LearningProgressList({
                         style={{ width: `${pct}%` }}
                       />
                     </div>
-                    <span className="text-sm font-bold text-[var(--text)]">
+                    <span className={boldSmCls}>
                       {p.doneCount} de {p.totalCount}{" "}
                       {p.totalCount === 1 ? "etapa" : "módulos"}
                     </span>
@@ -2610,7 +2547,7 @@ function BookletFile({
   return (
     <div className="mt-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <p className="text-sm font-bold text-[var(--text)]">{title} — PDF</p>
+        <p className={boldSmCls}>{title} — PDF</p>
         <button
           type="button"
           onClick={() => setOpen(false)}
@@ -2620,7 +2557,7 @@ function BookletFile({
         </button>
       </div>
       {file.isPending ? (
-        <p className="mt-3 text-sm text-[var(--dim)]">Preparando a apostila…</p>
+        <p className={dimMt3Cls}>Preparando a apostila…</p>
       ) : file.isError || !file.data?.ok || !file.data.url ? (
         <p className="mt-3 text-sm text-[var(--danger)]" role="alert">
           Não foi possível preparar a apostila agora.{" "}
@@ -2629,12 +2566,12 @@ function BookletFile({
           </button>
         </p>
       ) : file.data.contentType !== "application/pdf" ? (
-        <p className="mt-3 text-sm text-[var(--dim)]">
+        <p className={dimMt3Cls}>
           Este arquivo não é um PDF e não pode ser lido aqui dentro.
         </p>
       ) : (
         <div className="mt-3 border border-[var(--border)] p-4">
-          <p className="text-sm text-[var(--dim)]">
+          <p className={dimSmCls}>
             A apostila é um arquivo PDF guardado no site. Toque no botão para
             abrir: ela abre no leitor de PDF do seu aparelho, sem pesar na
             abertura do site.
@@ -2757,7 +2694,7 @@ function ConsultantStorePanel({
     data.kitStatus === "Kit ativo"
       ? "bg-[var(--ok)] text-white"
       : data.kitStatus === "Kit pendente"
-        ? "bg-[var(--gold-strong)] text-[#231a00]"
+        ? goldBadgeCls
         : "bg-[var(--surface-alt)] text-[var(--text)]";
 
   return (
@@ -2769,7 +2706,7 @@ function ConsultantStorePanel({
           {data.kitName ? ` · ${data.kitName}` : ""}
         </span>
       </h4>
-      <p className="mt-1 text-sm text-[var(--dim)]">
+      <p className={dimMt1Cls}>
         {data.storeActive ? (
           <>
             Sua loja está no ar na página de Consultores, como loja de{" "}
@@ -2798,7 +2735,7 @@ function ConsultantStorePanel({
       </p>
       <div className="mt-4 border border-[var(--border)] px-4 py-4">
         <p className={boldTitleCls}>Situação da sua loja</p>
-        <p className="mt-1 text-sm text-[var(--dim)]">
+        <p className={dimMt1Cls}>
           A loja entra no ar quando estes três itens estão prontos — cada um
           com a situação real do seu cadastro:
         </p>
@@ -2844,7 +2781,7 @@ function ConsultantStorePanel({
             seu link curto, logo abaixo, leva direto para ela.
           </p>
         ) : (
-          <p className="mt-3 text-sm text-[var(--dim)]">
+          <p className={dimMt3Cls}>
             Quando os três itens estiverem prontos, sua loja entra no ar
             nesta mesma conta — sem outro cadastro e sem perder nada do que
             você já fez aqui.
@@ -2854,7 +2791,7 @@ function ConsultantStorePanel({
       {data.storeSlug && (
         <div className="mt-4 border border-[var(--border)] bg-[var(--gold-soft)] px-4 py-4">
           <p className={boldTitleCls}>Link da sua loja</p>
-          <p className="mt-1 text-sm text-[var(--dim)]">
+          <p className={dimMt1Cls}>
             Este é o endereço curto da sua loja, pelo nome dela. Compartilhe:
             quem abrir o site da RCI com ?loja={data.storeSlug} cai direto na
             sua loja, e a abertura conta no painel abaixo.
@@ -2868,7 +2805,7 @@ function ConsultantStorePanel({
             />
           </div>
           {data.storeActive && (
-            <p className="mt-2 text-sm text-[var(--dim)]">
+            <p className={dimMt2Cls}>
               O botão “Compartilhar catálogo” manda o catálogo digital da sua
               loja — produtos e preços reais da vitrine — junto do seu link.
             </p>
@@ -2878,7 +2815,7 @@ function ConsultantStorePanel({
       <div className="mt-4 border border-[var(--border)] px-4 py-4">
         <p className={boldTitleCls}>Sua loja pelo seu link: cliques, vendas e comissões</p>
           {!hasLinkStats ? (
-            <p className="mt-1 text-sm text-[var(--dim)]">
+            <p className={dimMt1Cls}>
               Ainda não há cliques nem vendas registrados pelo seu link.
               Compartilhe o link da sua loja: cada abertura pelo link e cada
               venda registrada de quem entrou por ele aparecem aqui, com os
@@ -2891,7 +2828,7 @@ function ConsultantStorePanel({
                   <span className={statNumCls}>
                     {data.linkClicks}
                   </span>
-                  <span className="text-xs font-semibold text-[var(--dim)]">
+                  <span className={dimXsCls}>
                     {data.linkClicks === 1 ? "clique no link da sua loja" : "cliques no link da sua loja"}
                   </span>
                 </p>
@@ -2905,7 +2842,7 @@ function ConsultantStorePanel({
                   <ul className="mt-1 divide-y divide-[var(--border)]">
                     {data.linkSales.map((s, i) => (
                       <li key={`${s.buyerName}-${s.createdAt}-${i}`} className="py-2 text-sm">
-                        <span className="font-semibold text-[var(--text)]">{s.buyerName}</span>{" "}
+                        <span className={semiboldCls}>{s.buyerName}</span>{" "}
                         <span className="text-[var(--dim)]">
                           · {s.kind === "kit" ? "compra de kit" : "venda de produto"} ·{" "}
                           {brl.format(s.amountCents / 100)} · {formatDateTime(s.createdAt)}
@@ -2991,7 +2928,7 @@ function ConsultantStorePanel({
             {save.isPending ? "Salvando…" : "Salvar minha loja"}
           </button>
           {notice && (
-            <p role="status" className="mt-2 text-sm text-[var(--dim)]">{notice}</p>
+            <p role="status" className={dimMt2Cls}>{notice}</p>
           )}
         </div>
       </form>

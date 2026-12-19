@@ -4,7 +4,7 @@ import { Check, Copy, ExternalLink, Link2, TriangleAlert } from "lucide-react";
 import { actionFields } from "@hatch/space-sdk/fields" with { type: "macro" };
 import { api, type ApiResponse } from "./api";
 import type { Actions } from "../../server/src/actions";
-import { brl, centsToInput, formatDateTime, matchesSearch, officeToken, parseBrlToCents, storeShortLink, STORE_TYPE_LABELS, STORE_TYPES, type StoreType, alertDangerBoldCls, alertDangerMtCls, boldTitleCls, xl2TitleCls } from "./lib";
+import { brl, centsToInput, formatDateTime, matchesSearch, officeToken, parseBrlToCents, storeShortLink, STORE_TYPE_LABELS, STORE_TYPES, type StoreType, alertDangerBoldCls, alertDangerMtCls, boldTitleCls, xl2TitleCls, dimMt2Cls, dimMt3Cls, semiboldCls, goldBadgeCls, dimSmCls } from "./lib";
 import { cardCls as card, SearchCountRow, ghostBtn, inputCls, labelCls, primaryBtn } from "./Escritorio";
 
 const FIELDS = actionFields<typeof Actions>();
@@ -74,7 +74,7 @@ export function ConsultoresSection({ myRole }: { myRole: string }) {
         ou oculta a loja dele. A loja só aparece na página de Consultores com
         kit ativo, cadastro aprovado e loja publicada.
       </p>
-      {notice && <p role="status" className="mt-3 text-sm text-[var(--dim)]">{notice}</p>}
+      {notice && <p role="status" className={dimMt3Cls}>{notice}</p>}
 
       {/* Kits */}
       <div className={`${card} mt-4`}>
@@ -105,7 +105,7 @@ export function ConsultoresSection({ myRole }: { myRole: string }) {
             }}
           />
         )}
-        {kitsQuery.isPending && <p className="mt-3 text-sm text-[var(--dim)]">Carregando kits…</p>}
+        {kitsQuery.isPending && <p className={dimMt3Cls}>Carregando kits…</p>}
         {kitsQuery.isError && (
           <p className="mt-3 text-sm text-[var(--danger)]">
             Não foi possível carregar os kits.{" "}
@@ -115,7 +115,7 @@ export function ConsultoresSection({ myRole }: { myRole: string }) {
           </p>
         )}
         {!kitsQuery.isPending && !kitsQuery.isError && kits.length === 0 && (
-          <p className="mt-3 text-sm text-[var(--dim)]">
+          <p className={dimMt3Cls}>
             Nenhum kit cadastrado ainda. Cadastre o primeiro kit real da RCI —
             ele aparece no cadastro de consultor e na página de Consultores
             quando estiver publicado.
@@ -126,16 +126,16 @@ export function ConsultoresSection({ myRole }: { myRole: string }) {
             {kits.map((k) => (
               <li key={k.id} className="flex flex-wrap items-center gap-3 py-3">
                 <div className="min-w-44 flex-1">
-                  <p className="font-semibold text-[var(--text)]">{k.name}</p>
-                  <p className="text-sm text-[var(--dim)]">
+                  <p className={semiboldCls}>{k.name}</p>
+                  <p className={dimSmCls}>
                     Loja de {STORE_TYPE_LABELS[k.storeType as StoreType] ?? k.storeType} ·{" "}
                     {k.priceCents > 0 ? brl.format(k.priceCents / 100) : "sem preço definido"} ·{" "}
                     <span className={k.published ? "text-[var(--ok)]" : "text-[var(--gold)]"}>
                       {k.published ? "Publicado" : "Oculto"}
                     </span>
                   </p>
-                  {k.description && <p className="text-sm text-[var(--dim)]">{k.description}</p>}
-                  <p className="text-sm text-[var(--dim)]">
+                  {k.description && <p className={dimSmCls}>{k.description}</p>}
+                  <p className={dimSmCls}>
                     {consultants.filter((c) => c.kitId === k.id).length === 0
                       ? "Nenhum consultor com este kit ainda."
                       : `${consultants.filter((c) => c.kitId === k.id).length} consultor(es) com este kit · ${consultants.filter((c) => c.kitId === k.id && c.kitStatus === "Kit ativo").length} com o kit já ativo`}
@@ -251,7 +251,7 @@ export function ConsultoresSection({ myRole }: { myRole: string }) {
               </span>
             </div>
           )}
-        {consultantsQuery.isPending && <p className="mt-3 text-sm text-[var(--dim)]">Carregando consultores…</p>}
+        {consultantsQuery.isPending && <p className={dimMt3Cls}>Carregando consultores…</p>}
         {consultantsQuery.isError && (
           <p className="mt-3 text-sm text-[var(--danger)]">
             Não foi possível carregar os consultores.{" "}
@@ -261,7 +261,7 @@ export function ConsultoresSection({ myRole }: { myRole: string }) {
           </p>
         )}
         {!consultantsQuery.isPending && !consultantsQuery.isError && consultants.length === 0 && (
-          <p className="mt-3 text-sm text-[var(--dim)]">
+          <p className={dimMt3Cls}>
             Nenhum cadastro de consultor ainda. Quem se cadastrar no site como
             Consultor aparece aqui para você cuidar do kit e da loja dele.
           </p>
@@ -297,7 +297,7 @@ export function ConsultoresSection({ myRole }: { myRole: string }) {
               {visibleConsultants.length} de {consultants.length} consultores
             </SearchCountRow>
             {visibleConsultants.length === 0 && (
-              <p className="mt-2 text-sm text-[var(--dim)]">Nenhum consultor nesta busca ou filtro.</p>
+              <p className={dimMt2Cls}>Nenhum consultor nesta busca ou filtro.</p>
             )}
           </>
         )}
@@ -457,7 +457,7 @@ function CopyStoreLink({ slug, storeName }: { slug: string; storeName: string })
         {copied ? <Check size={14} aria-hidden="true" /> : <Copy size={14} aria-hidden="true" />}
         {copied ? "Link copiado!" : "Copiar link"}
       </button>
-      {note && <span role="status" className="text-sm text-[var(--dim)]">{note}</span>}
+      {note && <span role="status" className={dimSmCls}>{note}</span>}
     </span>
   );
 }
@@ -539,7 +539,7 @@ function ConsultantRow({
     c.kitStatus === "Kit ativo"
       ? "bg-[var(--ok)] text-white"
       : c.kitStatus === "Kit pendente"
-        ? "bg-[var(--gold-strong)] text-[#231a00]"
+        ? goldBadgeCls
         : "bg-[var(--surface-alt)] text-[var(--text)]";
   const storeLive = c.kitStatus === "Kit ativo" && c.storePublished && c.status === "Aprovado";
 
@@ -569,18 +569,18 @@ function ConsultantRow({
               </span>
             )}
           </p>
-          <p className="text-sm text-[var(--dim)]">
+          <p className={dimSmCls}>
             Cadastro: {c.status} · {formatDateTime(c.createdAt)}
             {c.networkLabel && <> · {c.networkLabel}</>}
             {c.city && <> · {c.city}{c.state ? `/${c.state}` : ""}</>}
             {c.phone && <> · {c.phone}</>}
           </p>
-          <p className="text-sm text-[var(--dim)]">
+          <p className={dimSmCls}>
             Loja: <strong className="text-[var(--text)]">{c.storeName || `Loja de ${c.name}`}</strong>{" "}
             ({STORE_TYPE_LABELS[(c.storeType || "complete") as StoreType] ?? "Loja completa"})
           </p>
           <p className="mt-1.5 flex flex-wrap items-center gap-2 text-sm text-[var(--dim)]">
-            <span className="font-semibold text-[var(--text)]">Link da loja:</span>
+            <span className={semiboldCls}>Link da loja:</span>
             {c.storeSlug ? (
               <>
                 <CopyStoreLink slug={c.storeSlug} storeName={c.storeName || `Loja de ${c.name}`} />
@@ -636,7 +636,7 @@ function ConsultantRow({
         </p>
       )}
       {!storeLive && missing.length > 0 && (
-        <p className="mt-2 text-sm text-[var(--dim)]" role="status">
+        <p className={dimMt2Cls} role="status">
           Para a loja entrar no ar, falta: {missing.join(" · ")}.
         </p>
       )}
