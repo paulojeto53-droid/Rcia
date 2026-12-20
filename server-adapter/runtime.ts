@@ -306,9 +306,46 @@ function htmlBody(text: string): string {
   const esc = text.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
   return "<div style=\"font-family:Arial,sans-serif;white-space:pre-wrap\">" + esc + "</div>";
 }
+const EMAIL_TIMEOUT_MS = 15_000;
+
+// Timeout 15s + retry 1x em 429/5xx/rede (backoff 3s em 429, 800ms nos
+// demais). Sem retry em 4xx: erro de configuração, repetir não resolve.
+async function postEmailWithRetry(
+  channel: string,
+  url: string,
+  init: RequestInit,
+): Promise<void> {
+  let last = "";
+  for (let attempt = 1; attempt <= 2; attempt++) {
+    try {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), EMAIL_TIMEOUT_MS);
+      let res: Response;
+      try {
+        res = await fetch(url, { ...init, signal: controller.signal });
+      } finally {
+        clearTimeout(timer);
+      }
+      if (res.ok) return;
+      const text = await res.text().catch(() => "");
+      last = channel + " HTTP " + res.status + ": " + text.slice(0, 200);
+      const retryable = res.status === 429 || (res.status >= 500 && res.status <= 599);
+      if (!retryable) throw new Error(last);
+      if (attempt < 2) {
+        await new Promise((r) => setTimeout(r, res.status === 429 ? 3000 : 800));
+      }
+    } catch (e) {
+      if (e instanceof Error && / HTTP 4\d\d:/.test(e.message) && !/ HTTP 429:/.test(e.message)) throw e;
+      last = channel + " rede/timeout: " + (e instanceof Error ? e.message : "erro");
+      if (attempt < 2) await new Promise((r) => setTimeout(r, 800));
+    }
+  }
+  throw new Error(last);
+}
+
 async function sendBrevo(email: PortableEmail, apiKey: string): Promise<void> {
   const from = senderEmail(email);
-  const res = await fetch("https://api.brevo.com/v3/smtp/email", {
+  await postEmailWithRetry("Brevo", "https://api.brevo.com/v3/smtp/email", {
     method: "POST",
     headers: { "api-key": apiKey, "content-type": "application/json", accept: "application/json" },
     body: JSON.stringify({
@@ -320,14 +357,10 @@ async function sendBrevo(email: PortableEmail, apiKey: string): Promise<void> {
       textContent: email.body,
     }),
   });
-  if (!res.ok) {
-    const text = await res.text().catch(() => "");
-    throw new Error("Brevo HTTP " + res.status + ": " + text.slice(0, 200));
-  }
 }
 async function sendResend(email: PortableEmail, apiKey: string): Promise<void> {
   const from = senderEmail(email);
-  const res = await fetch("https://api.resend.com/emails", {
+  await postEmailWithRetry("Resend", "https://api.resend.com/emails", {
     method: "POST",
     headers: { authorization: "Bearer " + apiKey, "content-type": "application/json" },
     body: JSON.stringify({
@@ -339,10 +372,6 @@ async function sendResend(email: PortableEmail, apiKey: string): Promise<void> {
       text: email.body,
     }),
   });
-  if (!res.ok) {
-    const text = await res.text().catch(() => "");
-    throw new Error("Resend HTTP " + res.status + ": " + text.slice(0, 200));
-  }
 }
 // Ponto único: Brevo -> Resend. Sem canal, falha registrada, nunca inventa envio.
 async function sendPortableEmail(email: PortableEmail): Promise<string> {

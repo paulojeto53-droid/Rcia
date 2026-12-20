@@ -59,7 +59,9 @@ oficial verificado), `replyTo` para a caixa oficial. Sem fila, sem
 rota `/api/email-relay` ativa (responde 410) e sem processo externo:
 cada envio é aguardado (`await`) e o resultado, com canal ou motivo
 da falha, é registrado na mesma linha que as telas acompanham. Sem
-nenhum canal, nenhum envio é inventado.
+nenhum canal, nenhum envio é inventado. Timeout de 15s por chamada;
+retry automático (1x) em falha transitória (5xx/rede) e em 429
+(rate limit, espera de 3s); sem retry em 4xx.
 
 ## Desenvolvimento local
 
