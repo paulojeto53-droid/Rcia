@@ -53,55 +53,15 @@ export const EXPORT_ENV_VARS: ExportEnvVar[] = [
     required: "Para os e-mails automáticos",
   },
   {
-    name: "GMAIL_CLIENT_ID",
-    description: "Client ID OAuth do Gmail API, para o envio automático fora do Muse.",
-    required: "Para os e-mails automáticos",
-  },
-  {
-    name: "GMAIL_CLIENT_SECRET",
-    description: "Client secret OAuth do Gmail API.",
-    required: "Para os e-mails automáticos",
-  },
-  {
-    name: "GMAIL_REFRESH_TOKEN",
-    description: "Refresh token OAuth da conta oficial, gerado uma vez no consentimento do Gmail API.",
-    required: "Para os e-mails automáticos",
-  },
-  {
     name: "BREVO_API_KEY",
     description:
       "Chave de API da Brevo (serviço transacional gratuito, 300 e-mails/dia). Com o e-mail oficial verificado como remetente na Brevo, os envios automáticos saem dele sem precisar dos segredos OAuth do Gmail. Tem prioridade sobre os outros canais.",
-    required: "Alternativa ao Gmail API",
+    required: "Canal principal de e-mail",
   },
   {
-    name: "MAILJET_API_KEY / MAILJET_SECRET_KEY",
-    description:
-      "Chaves de API da Mailjet (gratuito, 6.000 e-mails/mês). Com o e-mail oficial verificado como remetente na Mailjet, os envios automáticos saem dele sem precisar dos segredos OAuth do Gmail.",
-    required: "Alternativa ao Gmail API",
-  },
-  {
-    name: "AGENTMAIL_API_KEY / AGENTMAIL_INBOX_ID",
-    description:
-      "Conta gratuita do AgentMail criada programaticamente com o e-mail oficial como humano responsável (sem senha; a verificação é um código que chega na caixa oficial). Remetente é a caixa da RCI no AgentMail (ex.: rci-oficial@agentmail.to), com resposta e cópia para o e-mail oficial. Enquanto a conta não for verificada, o AgentMail recusa destinatários externos e o envio cai para a fila do Gmail oficial.",
-    required: "Alternativa ao Gmail API",
-  },
-  {
-    name: "EMAIL_RELAY_SECRET",
-    description:
-      "Segredo longo e aleatório da fila de envio pelo Gmail oficial: sem canal direto, os e-mails entram numa fila no banco e um processo do Muse busca a fila pela rota protegida /api/email-relay (cabeçalho x-relay-secret), envia da caixa oficial pelo Gmail conectado e registra o resultado. É o canal ativo no site publicado enquanto nenhum canal direto estiver verificado.",
-    required: "Canal ativo sem canal direto",
-  },
-  {
-    name: "FORMSUBMIT_ALIAS",
-    description:
-      "Alias do relay FormSubmit ligado ao e-mail oficial (a sequência gerada na ativação do formulário, guardada só como variável de ambiente). Sem chave de serviço transacional nem Gmail API, o site envia por esse relay: o destinatário recebe cópia (_cc), o e-mail oficial recebe o original e o remetente exibido é o FormSubmit. Observação: o FormSubmit recusa envios vindos de IPs de datacenter (ex.: funções da Vercel, código 403), então este canal só serve em hospedagens que ele aceita.",
-    required: "Canal ativo sem chave de API",
-  },
-  {
-    name: "EMAIL_RELAY_ORIGIN",
-    description:
-      "Endereço público do site (ex.: https://rcia.vercel.app), enviado como Origin/Referer ao relay FormSubmit, cuja ativação é por domínio.",
-    required: "Com o relay FormSubmit",
+    name: "RESEND_API_KEY",
+    description: "Chave Resend, canal reserva se o Brevo recusar; replyTo para o e-mail oficial.",
+    required: "Reserva opcional",
   },
   {
     name: "PORT",
@@ -148,17 +108,7 @@ Site completo da RCI publicado a partir do projeto do Muse:
    \`BLOB_READ_WRITE_TOKEN\` e/ou \`BLOB_STORE_ID\`; é nele que ficam o banco
    e os arquivos enviados.
 3. Cadastre \`FILE_URL_SECRET\` com um valor longo e aleatório.
-4. Para os e-mails automáticos, cadastre \`GMAIL_SENDER\` (o e-mail
-   oficial) e UM canal de envio, nesta ordem de prioridade:
-   \`BREVO_API_KEY\` (Brevo, com o e-mail oficial verificado como
-   remetente), \`MAILJET_API_KEY\` + \`MAILJET_SECRET_KEY\` (Mailjet, idem),
-   \`AGENTMAIL_API_KEY\` + \`AGENTMAIL_INBOX_ID\` (AgentMail verificado),
-   \`GMAIL_CLIENT_ID\` + \`GMAIL_CLIENT_SECRET\` + \`GMAIL_REFRESH_TOKEN\`
-   (Gmail API da conta oficial), \`EMAIL_RELAY_SECRET\` (fila de envio
-   pelo Gmail oficial via Muse, rota /api/email-relay) ou
-   \`FORMSUBMIT_ALIAS\` + \`EMAIL_RELAY_ORIGIN\` (relay FormSubmit ligado
-   ao e-mail oficial). Sem nenhum canal o site não
-   inventa envio: registra a falha com o motivo, sem usar outra conta.
+4. E-mails: cadastre \`GMAIL_SENDER\` (e-mail oficial) e \`BREVO_API_KEY\` (prioridade) ou \`RESEND_API_KEY\` (reserva), com remetente verificado. Sem canal, a falha é registrada com o motivo.
 5. Deploy. As funções \`api/actions.ts\` e \`api/files.ts\` viram as rotas
    \`/api/actions\` e \`/api/files\`. Toda a interface chama \`/api/actions\`.
 
@@ -176,28 +126,14 @@ Site completo da RCI publicado a partir do projeto do Muse:
 
 ## E-mails automáticos
 
-No Muse, quem envia é uma tarefa do agente pelo Gmail oficial. Fora do
-Muse, cada pedido de e-mail carrega uma linha estruturada
-(\`RCI_PORTABLE_EMAIL_BASE64\`) com remetente, destinatário, assunto, corpo
-e a ação de registro do resultado. O adaptador envia pelo primeiro canal
-configurado — Brevo (\`BREVO_API_KEY\`), Mailjet (\`MAILJET_API_KEY\` +
-\`MAILJET_SECRET_KEY\`), AgentMail (\`AGENTMAIL_API_KEY\` +
-\`AGENTMAIL_INBOX_ID\`), Gmail API (\`GMAIL_*\`, somente se
-\`GMAIL_SENDER\` for exatamente o e-mail oficial configurado no site),
-fila do Gmail oficial (\`EMAIL_RELAY_SECRET\`: o e-mail entra numa fila
-no banco e um processo do Muse envia da caixa oficial pelo Gmail
-conectado, confirmando pela rota protegida /api/email-relay) ou relay
-FormSubmit (\`FORMSUBMIT_ALIAS\` + \`EMAIL_RELAY_ORIGIN\`) — tenta até 3
-vezes e registra enviado/falhou, com o canal usado, na mesma linha que
-as telas acompanham. Sem nenhum canal configurado, a falha é registrada
-com o motivo, sem inventar envio. No site publicado (rcia.vercel.app) o
-canal ativo é a fila do Gmail oficial: o remetente é o próprio e-mail
-oficial, sem depender dos segredos OAuth \`GMAIL_*\`. A conta AgentMail
-rci-oficial@agentmail.to já existe (criada com o e-mail oficial, sem
-senha); quando o código de verificação que chegou na caixa oficial for
-confirmado, os envios passam a sair direto pelo AgentMail, sem mudar
-código. O relay FormSubmit foi testado e recusado (403) a partir das
-funções da Vercel, por isso não é o canal ativo.
+Envio direto pela HTTP API do primeiro canal configurado: Brevo
+(\`BREVO_API_KEY\`, \`POST https://api.brevo.com/v3/smtp/email\`) e, como
+reserva, Resend (\`RESEND_API_KEY\`). Remetente \`GMAIL_SENDER\` (e-mail
+oficial verificado), \`replyTo\` para a caixa oficial. Sem fila, sem
+rota \`/api/email-relay\` ativa (responde 410) e sem processo externo:
+cada envio é aguardado (\`await\`) e o resultado, com canal ou motivo
+da falha, é registrado na mesma linha que as telas acompanham. Sem
+nenhum canal, nenhum envio é inventado.
 
 ## Desenvolvimento local
 
@@ -205,50 +141,34 @@ funções da Vercel, por isso não é o canal ativo.
     npm run build
 
 Para testar as funções \`api/\` com o caminho completo, use \`vercel dev\`.
+
+## Publicação atual (dez/2026)
+
+O site está publicado na Vercel em https://rcia.vercel.app (projeto
+\`rcia\`), com o banco real e o PDF da apostila no Blob privado. Como a
+integração Git da Vercel não conseguiu ler este repositório
+(\`git_info_fail\`), o deploy é feito direto dos arquivos do projeto
+(upload arquivo a arquivo pela API da Vercel, com os arquivos grandes
+empacotados em partes e o servidor compilado em \`server-bundle/\`, sem
+a rota temporária de semeadura). Este repositório continua sendo o
+código-fonte completo e legível do site; para atualizar o site
+publicado, repita o deploy direto a partir dele.
+
+E-mails automáticos no site publicado: envio direto via HTTP API (Brevo, com Resend como reserva se configurado), remetente oficial (\`GMAIL_SENDER\`) e replyTo para a caixa oficial. Sem fila nem processo externo no caminho.
 `;
 
-const ENV_EXAMPLE = `# RCI — variáveis de ambiente (copie para .env; nunca envie o .env ao GitHub)
-
-# Banco e arquivos na Vercel: conecte um Vercel Blob PRIVADO ao projeto.
-# A Vercel cria BLOB_READ_WRITE_TOKEN e/ou BLOB_STORE_ID sozinha.
-# O banco SQLite fica em database/rci.db e os arquivos em files/ dentro
-# desse Blob privado. Nada disso vai para o repositório.
+const ENV_EXAMPLE = `# RCI — variáveis de ambiente (nunca envie .env ao GitHub)
 BLOB_READ_WRITE_TOKEN=
 BLOB_STORE_ID=
-
-# Assinatura dos endereços temporários de arquivo (/api/files).
-# Gere um valor longo e aleatório só para a Vercel.
 FILE_URL_SECRET=
-
-# Alternativa ao Blob para o banco: libSQL hospedado (ex.: Turso).
-# Local: file:./.data/rci.db
 DATABASE_URL=
 DATABASE_AUTH_TOKEN=
-
-# Arquivos enviados no computador (desenvolvimento local)
 BLOB_DIR=./.data/blobs
-
-# E-mail oficial da RCI — envios automáticos fora do Muse.
-# Cadastre GMAIL_SENDER (o e-mail oficial) e UM canal de envio, nesta
-# ordem de prioridade: Brevo, Mailjet, AgentMail, Gmail API, fila
-# do Gmail oficial (EMAIL_RELAY_SECRET) ou relay FormSubmit.
-# Sem nenhum canal o site registra a falha de envio com o motivo,
-# sem inventar envio e sem usar outra conta.
-GMAIL_SENDER=
-BREVO_API_KEY=
-MAILJET_API_KEY=
-MAILJET_SECRET_KEY=
-AGENTMAIL_API_KEY=
-AGENTMAIL_INBOX_ID=
-GMAIL_CLIENT_ID=
-GMAIL_CLIENT_SECRET=
-GMAIL_REFRESH_TOKEN=
-EMAIL_RELAY_SECRET=
-FORMSUBMIT_ALIAS=
-EMAIL_RELAY_ORIGIN=
-
-# Porta do servidor local das ações (desenvolvimento)
 PORT=3000
+# E-mail: remetente oficial verificado no Brevo/Resend; replyTo volta pra ele.
+GMAIL_SENDER=rededeconsumointeligenterci@gmail.com
+BREVO_API_KEY=
+# RESEND_API_KEY=
 `;
 
 const GITIGNORE = `node_modules
@@ -469,90 +389,10 @@ const NODE_OS_SPEC = "node:" + "os";
 const NODE_PATH_SPEC = "node:" + "path";
 const NODE_ZLIB_SPEC = "node:" + "zlib";
 
-const API_EMAIL_RELAY = `// Função serverless da Vercel (rota /api/email-relay): fila de envio
-// pelo Gmail oficial. Sem canal direto configurado, os e-mails do site
-// entram numa fila no banco; um processo do Muse busca a fila aqui,
-// envia da caixa oficial pelo Gmail conectado e confirma o resultado,
-// que é registrado na mesma linha que as telas acompanham. A rota só
-// responde com o segredo EMAIL_RELAY_SECRET no cabeçalho
-// x-relay-secret — sem ele, 404, como se a rota não existisse.
-import { timingSafeEqual } from "${NODE_CRYPTO_SPEC}";
-import { Actions } from "../server/src/actions";
-import {
-  listQueuedEmails,
-  takeQueuedEmail,
-  withActionContext,
-} from "../server-adapter/runtime";
-
-export const config = { runtime: "nodejs", maxDuration: 60 };
-
-type ActionDef = {
-  request: { parse: (value: unknown) => unknown };
-  handler: (ctx: unknown, args: unknown) => Promise<unknown>;
-};
-
-async function recordAction(
-  name: string,
-  args: Record<string, unknown>,
-  ctx: unknown,
-): Promise<void> {
-  const def = (Actions as Record<string, ActionDef>)[name];
-  if (!def) return;
-  await def.handler(ctx, def.request.parse(args));
-}
-
-function secretOk(req: any): boolean {
-  const expected = process.env.EMAIL_RELAY_SECRET ?? "";
-  const given = String(req.headers?.["x-relay-secret"] ?? "");
-  if (!expected || !given) return false;
-  const a = Buffer.from(given);
-  const b = Buffer.from(expected);
-  return a.length === b.length && timingSafeEqual(a, b);
-}
-
-export default async function handler(req: any, res: any) {
-  res.setHeader("cache-control", "no-store");
-  if (!secretOk(req)) {
-    res.status(404).json({ error: "Não encontrado." });
-    return;
-  }
-  try {
-    if (req.method === "GET") {
-      const items = await withActionContext(recordAction, (ctx) =>
-        listQueuedEmails(ctx),
-      );
-      res.status(200).json({ count: items.length, items: items.slice(0, 20) });
-      return;
-    }
-    if (req.method === "POST") {
-      const body =
-        typeof req.body === "string"
-          ? JSON.parse(req.body)
-          : Buffer.isBuffer(req.body)
-            ? JSON.parse(req.body.toString("utf8"))
-            : (req.body ?? {});
-      const id = String(body.id ?? "");
-      const sent = body.sent === true;
-      const note = String(body.note ?? "").slice(0, 500);
-      const done = await withActionContext(recordAction, async (ctx) => {
-        const item = await takeQueuedEmail(ctx, id);
-        if (!item) return false;
-        await recordAction(
-          item.email.recordAction,
-          { ...item.email.recordArgs, sent, note },
-          ctx,
-        );
-        return true;
-      });
-      res.status(200).json({ ok: done });
-      return;
-    }
-    res.status(405).json({ error: "Método não permitido." });
-  } catch (err) {
-    res.status(500).json({
-      error: err instanceof Error ? err.message : "Erro na fila de e-mail.",
-    });
-  }
+const API_EMAIL_RELAY = `// Removido: e-mails saem direto via HTTP API (Brevo/Resend) em
+// server-adapter/runtime.ts. Não há fila nem processo externo.
+export default function handler(_req: any, res: any) {
+  res.status(410).json({ ok: false, error: "email-relay removido", message: "E-mails agora são enviados diretamente via HTTP API (Brevo/Resend)." });
 }
 `;
 
@@ -568,27 +408,21 @@ const ADAPTER_RUNTIME = `// Camada de adaptação do servidor RCI fora do Muse.
 // - arquivos enviados (foto de produto, PDF da apostila): Vercel Blob
 //   privado em files/<chave>, servidos por /api/files com endereço
 //   assinado e validade curta; sem Blob, pasta local BLOB_DIR.
-// - e-mails automáticos: a linha estruturada RCI_PORTABLE_EMAIL_BASE64
-//   que as ações incluem no pedido é lida aqui; o envio sai pelo
-//   primeiro canal configurado — Brevo (BREVO_API_KEY), Mailjet
-//   (MAILJET_API_KEY + MAILJET_SECRET_KEY), Gmail API da conta oficial
-//   (variáveis GMAIL_*) ou relay FormSubmit ligado ao e-mail oficial
-//   (FORMSUBMIT_ALIAS + EMAIL_RELAY_ORIGIN, destinatário em cópia e
-//   original na caixa oficial) — e o resultado, com o canal usado, é
-//   registrado na mesma ação de registro que a tarefa do Muse
-//   chamaria. Sem nenhum canal, nenhum e-mail é inventado: a falha é
-//   registrada com o motivo.
+// - e-mails automáticos: envio direto por HTTP API, sem fila e sem
+//   processo externo. Prioridade Brevo (BREVO_API_KEY), reserva Resend
+//   (RESEND_API_KEY); remetente GMAIL_SENDER (e-mail oficial verificado)
+//   e replyTo para a caixa oficial. Resultado aguardado (await) e
+//   registrado com canal ou motivo honesto da falha.
 // - Exportar projeto: os contratos privilegiados leem o código-fonte
 //   deste repositório (lista fechada, igual à do Muse).
 import { createClient, type Client } from "@libsql/client";
 import { del, get, head, list, put } from "@vercel/blob";
-import { createHash, createHmac, randomUUID, timingSafeEqual } from "${NODE_CRYPTO_SPEC}";
-import { mkdir, readFile, readdir, rm, stat, writeFile } from "${NODE_FS_SPEC}";
-import { tmpdir } from "${NODE_OS_SPEC}";
-import { dirname, join, relative, sep } from "${NODE_PATH_SPEC}";
-import { eq } from "drizzle-orm";
+import { createHash, createHmac, randomUUID, timingSafeEqual } from "node:crypto";
+import { mkdir, readFile, readdir, rm, stat, writeFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { dirname, join, relative, sep } from "node:path";
 import { drizzle } from "drizzle-orm/libsql";
-import * as schema from "../server/src/schema";
+import * as schema from "../server/src/schema.js";
 
 const DB_BLOB_PATH = "database/rci.db";
 const FILE_BLOB_PREFIX = "files/";
@@ -604,7 +438,7 @@ function blobConfigured(): boolean {
 
 function remoteDatabaseUrl(): string | null {
   const url = process.env.DATABASE_URL ?? "";
-  return /^(libsql|https?|wss?):\\/\\//.test(url) ? url : null;
+  return /^(libsql|https?|wss?):\/\//.test(url) ? url : null;
 }
 
 function localDatabasePath(): string {
@@ -822,7 +656,7 @@ export function verifySignedFileUrl(
 }
 
 function localBlobPath(key: string): string {
-  return join(blobDir, key.replace(/\\//g, "__"));
+  return join(blobDir, key.replace(/\//g, "__"));
 }
 
 async function blobBytes(data: unknown): Promise<Buffer> {
@@ -860,451 +694,66 @@ function parsePortableEmail(prompt: string): PortableEmail | null {
   }
 }
 
-function mimeHeader(value: string): string {
-  return /^[\\x20-\\x7e]*$/.test(value)
-    ? value
-    : "=?UTF-8?B?" + Buffer.from(value, "utf8").toString("base64") + "?=";
-}
-
 const SENDER_NAME = "RCI — Rede de Consumo Inteligente";
+const OFFICIAL_EMAIL = "rededeconsumointeligenterci@gmail.com";
 
+function senderEmail(email: PortableEmail): string {
+  return (process.env.GMAIL_SENDER ?? "").trim() || email.from.trim();
+}
+function htmlBody(text: string): string {
+  const esc = text.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+  return "<div style=\"font-family:Arial,sans-serif;white-space:pre-wrap\">" + esc + "</div>";
+}
 async function sendBrevo(email: PortableEmail, apiKey: string): Promise<void> {
+  const from = senderEmail(email);
   const res = await fetch("https://api.brevo.com/v3/smtp/email", {
     method: "POST",
-    headers: {
-      "api-key": apiKey,
-      "content-type": "application/json",
-      accept: "application/json",
-    },
+    headers: { "api-key": apiKey, "content-type": "application/json", accept: "application/json" },
     body: JSON.stringify({
-      sender: { name: SENDER_NAME, email: email.from },
+      sender: { name: SENDER_NAME, email: from },
       to: [{ email: email.to }],
-      replyTo: { name: SENDER_NAME, email: email.from },
+      replyTo: { name: SENDER_NAME, email: OFFICIAL_EMAIL },
       subject: email.subject,
+      htmlContent: htmlBody(email.body),
       textContent: email.body,
     }),
   });
   if (!res.ok) {
-    throw new Error("A Brevo recusou o envio do e-mail (código " + res.status + ").");
-  }
-}
-
-async function sendMailjet(
-  email: PortableEmail,
-  apiKey: string,
-  secretKey: string,
-): Promise<void> {
-  const res = await fetch("https://api.mailjet.com/v3.1/send", {
-    method: "POST",
-    headers: {
-      authorization:
-        "Basic " + Buffer.from(apiKey + ":" + secretKey, "utf8").toString("base64"),
-      "content-type": "application/json",
-    },
-    body: JSON.stringify({
-      Messages: [
-        {
-          From: { Email: email.from, Name: SENDER_NAME },
-          To: [{ Email: email.to }],
-          ReplyTo: { Email: email.from, Name: SENDER_NAME },
-          Subject: email.subject,
-          TextPart: email.body,
-        },
-      ],
-    }),
-  });
-  if (!res.ok) {
-    throw new Error("A Mailjet recusou o envio do e-mail (código " + res.status + ").");
-  }
-}
-
-async function sendGmail(email: PortableEmail): Promise<void> {
-  const sender = process.env.GMAIL_SENDER ?? "";
-  const clientId = process.env.GMAIL_CLIENT_ID ?? "";
-  const clientSecret = process.env.GMAIL_CLIENT_SECRET ?? "";
-  const refreshToken = process.env.GMAIL_REFRESH_TOKEN ?? "";
-  if (sender.trim().toLowerCase() !== email.from.trim().toLowerCase()) {
-    throw new Error(
-      "Remetente configurado diferente do e-mail oficial do site (GMAIL_SENDER).",
-    );
-  }
-  const tokenRes = await fetch("https://oauth2.googleapis.com/token", {
-    method: "POST",
-    headers: { "content-type": "application/x-www-form-urlencoded" },
-    body: new URLSearchParams({
-      client_id: clientId,
-      client_secret: clientSecret,
-      refresh_token: refreshToken,
-      grant_type: "refresh_token",
-    }),
-  });
-  if (!tokenRes.ok) {
-    throw new Error("A autorização do Gmail foi recusada (variáveis GMAIL_*).");
-  }
-  const tokenJson = (await tokenRes.json()) as { access_token?: string };
-  if (!tokenJson.access_token) {
-    throw new Error("O Gmail não devolveu o acesso para enviar o e-mail.");
-  }
-  const raw = [
-    "From: " + SENDER_NAME + " <" + sender + ">",
-    "To: " + email.to,
-    "Subject: " + mimeHeader(email.subject),
-    "MIME-Version: 1.0",
-    'Content-Type: text/plain; charset="UTF-8"',
-    "Content-Transfer-Encoding: base64",
-    "",
-    Buffer.from(email.body, "utf8")
-      .toString("base64")
-      .replace(/(.{76})/g, "$1\\r\\n"),
-  ].join("\\r\\n");
-  const sendRes = await fetch(
-    "https://gmail.googleapis.com/gmail/v1/users/me/messages/send",
-    {
-      method: "POST",
-      headers: {
-        authorization: "Bearer " + tokenJson.access_token,
-        "content-type": "application/json",
-      },
-      body: JSON.stringify({
-        raw: Buffer.from(raw, "utf8").toString("base64url"),
-      }),
-    },
-  );
-  if (!sendRes.ok) {
-    throw new Error(
-      "O Gmail recusou o envio do e-mail (código " + sendRes.status + ").",
-    );
-  }
-}
-
-// Relay FormSubmit ligado ao e-mail oficial (ativado uma vez pelo link
-// que chegou na caixa oficial; o alias fica só na variável de ambiente
-// FORMSUBMIT_ALIAS, nunca no código nem no cliente). O destinatário
-// recebe cópia (_cc) com assunto e corpo completos, e o e-mail oficial
-// recebe o original — a mesma caixa que já guardava os envios. O
-// remetente exibido é o FormSubmit; por isso este canal é o último da
-// fila: cadastrar uma chave Brevo/Mailjet ou as variáveis GMAIL_* faz o
-// envio passar a sair do próprio e-mail oficial, sem mudar código.
-async function sendFormSubmitRelay(
-  email: PortableEmail,
-  alias: string,
-): Promise<void> {
-  const origin = (process.env.EMAIL_RELAY_ORIGIN ?? "https://rcia.vercel.app").replace(
-    /\\/+$/,
-    "",
-  );
-  const headers = {
-    accept: "application/json",
-    origin,
-    referer: origin + "/",
-    "user-agent":
-      "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36",
-  };
-  const fields = {
-    _subject: email.subject,
-    _template: "box",
-    _cc: email.to,
-    email: email.from,
-    name: SENDER_NAME,
-    Mensagem: email.body,
-  };
-  // Variantes do mesmo relay, em ordem: ajax pelo alias, ajax pelo
-  // e-mail oficial e formulário comum pelo alias. Uma variante só é
-  // tentada se a anterior foi recusada (nada foi enviado nela).
-  const variants: { url: string; init: RequestInit; ajax: boolean }[] = [
-    {
-      url: "https://formsubmit.co/ajax/" + alias,
-      ajax: true,
-      init: {
-        method: "POST",
-        headers: { ...headers, "content-type": "application/json" },
-        body: JSON.stringify(fields),
-      },
-    },
-    {
-      url: "https://formsubmit.co/ajax/" + email.from,
-      ajax: true,
-      init: {
-        method: "POST",
-        headers: { ...headers, "content-type": "application/json" },
-        body: JSON.stringify(fields),
-      },
-    },
-    {
-      url: "https://formsubmit.co/" + alias,
-      ajax: false,
-      init: {
-        method: "POST",
-        headers: {
-          ...headers,
-          accept: "text/html",
-          "content-type": "application/x-www-form-urlencoded",
-        },
-        body: new URLSearchParams({ ...fields, _captcha: "false" }).toString(),
-      },
-    },
-  ];
-  let lastNote = "";
-  for (const variant of variants) {
-    const res = await fetch(variant.url, variant.init).catch(() => null);
-    if (!res) {
-      lastNote = "sem resposta do relay";
-      continue;
-    }
     const text = await res.text().catch(() => "");
-    if (variant.ajax) {
-      let data: { success?: string | boolean; message?: string } | null = null;
-      try {
-        data = JSON.parse(text) as { success?: string | boolean; message?: string };
-      } catch {
-        data = null;
-      }
-      if (res.ok && (data?.success === true || data?.success === "true")) return;
-      lastNote =
-        "código " +
-        res.status +
-        (data?.message ? " (" + data.message + ")" : "");
-    } else if (res.ok && /thank|success|submitted/i.test(text)) {
-      return;
-    } else {
-      lastNote = "código " + res.status;
-    }
+    throw new Error("Brevo HTTP " + res.status + ": " + text.slice(0, 200));
   }
-  throw new Error("O relay de e-mail recusou o envio (" + lastNote + ").");
 }
-
-// AgentMail (conta gratuita criada programaticamente com o e-mail
-// oficial como humano responsável; sem senha). O remetente é a caixa
-// da RCI no AgentMail (AGENTMAIL_INBOX_ID), com resposta para o e-mail
-// oficial e cópia para ele. Enquanto a conta não for verificada pelo
-// código que chega na caixa oficial, o AgentMail recusa destinatários
-// externos e o envio cai para o próximo canal (a fila do Gmail oficial).
-async function sendAgentMail(
-  email: PortableEmail,
-  apiKey: string,
-  inboxId: string,
-): Promise<void> {
-  const res = await fetch(
-    "https://api.agentmail.to/v0/inboxes/" +
-      encodeURIComponent(inboxId) +
-      "/messages/send",
-    {
-      method: "POST",
-      headers: {
-        authorization: "Bearer " + apiKey,
-        "content-type": "application/json",
-      },
-      body: JSON.stringify({
-        to: [email.to],
-        ...(email.to.trim().toLowerCase() !== email.from.trim().toLowerCase()
-          ? { cc: [email.from] }
-          : {}),
-        reply_to: [email.from],
-        subject: email.subject,
-        text: email.body,
-      }),
-    },
-  );
+async function sendResend(email: PortableEmail, apiKey: string): Promise<void> {
+  const from = senderEmail(email);
+  const res = await fetch("https://api.resend.com/emails", {
+    method: "POST",
+    headers: { authorization: "Bearer " + apiKey, "content-type": "application/json" },
+    body: JSON.stringify({
+      from: SENDER_NAME + " <" + from + ">",
+      to: [email.to],
+      reply_to: OFFICIAL_EMAIL,
+      subject: email.subject,
+      html: htmlBody(email.body),
+      text: email.body,
+    }),
+  });
   if (!res.ok) {
-    const data = (await res.json().catch(() => null)) as {
-      message?: string;
-    } | null;
-    throw new Error(
-      "O AgentMail recusou o envio (código " +
-        res.status +
-        (data?.message ? ": " + data.message : "") +
-        ").",
-    );
+    const text = await res.text().catch(() => "");
+    throw new Error("Resend HTTP " + res.status + ": " + text.slice(0, 200));
   }
 }
-
-// Fila de envio pelo Gmail oficial: sem canal direto disponível, o
-// e-mail entra numa fila guardada no banco (settings) e um processo do
-// Muse (hook na máquina do dono do Muse) busca a fila pela rota
-// protegida /api/email-relay, envia da caixa oficial pelo Gmail
-// conectado e registra o resultado na mesma linha que as telas
-// acompanham. Um e-mail novo para o mesmo destinatário e mesmo tipo
-// substitui o que ainda estava na fila (código antigo nunca chega
-// depois do novo).
-export type QueuedEmail = {
-  id: string;
-  queuedAt: number;
-  email: PortableEmail;
-};
-
-const EMAIL_QUEUE_KEY = "email_relay_queue";
-
-async function readEmailQueue(db: any): Promise<QueuedEmail[]> {
-  const rows = await db
-    .select()
-    .from(schema.settings)
-    .where(eq(schema.settings.key, EMAIL_QUEUE_KEY))
-    .limit(1);
-  try {
-    const parsed = JSON.parse(rows[0]?.value ?? "[]") as QueuedEmail[];
-    return Array.isArray(parsed) ? parsed : [];
-  } catch {
-    return [];
+// Ponto único: Brevo -> Resend. Sem canal, falha registrada, nunca inventa envio.
+async function sendPortableEmail(email: PortableEmail): Promise<string> {
+  const attempts: { channel: string; run: () => Promise<void> }[] = [];
+  if (process.env.BREVO_API_KEY) attempts.push({ channel: "Brevo", run: () => sendBrevo(email, process.env.BREVO_API_KEY!) });
+  if (process.env.RESEND_API_KEY) attempts.push({ channel: "Resend", run: () => sendResend(email, process.env.RESEND_API_KEY!) });
+  if (!attempts.length) throw new Error("Nenhum canal configurado (BREVO_API_KEY ou RESEND_API_KEY).");
+  const errors: string[] = [];
+  for (const a of attempts) {
+    try { await a.run(); return "E-mail enviado para " + email.to + " (canal: " + a.channel + ", resposta para " + OFFICIAL_EMAIL + ")."; }
+    catch (e) { errors.push(a.channel + ": " + (e instanceof Error ? e.message : "erro")); }
   }
-}
-
-async function writeEmailQueue(db: any, items: QueuedEmail[]): Promise<void> {
-  const value = JSON.stringify(items.slice(-100));
-  await db
-    .insert(schema.settings)
-    .values({ key: EMAIL_QUEUE_KEY, value })
-    .onConflictDoUpdate({
-      target: schema.settings.key,
-      set: { value },
-    });
-}
-
-async function enqueueEmail(db: any, email: PortableEmail): Promise<void> {
-  const items = await readEmailQueue(db);
-  const kept = items.filter(
-    (item) =>
-      !(
-        item.email.recordAction === email.recordAction &&
-        item.email.to.trim().toLowerCase() === email.to.trim().toLowerCase()
-      ),
-  );
-  kept.push({ id: randomUUID(), queuedAt: Date.now(), email });
-  await writeEmailQueue(db, kept);
-}
-
-export async function listQueuedEmails(ctx: any): Promise<QueuedEmail[]> {
-  return readEmailQueue(ctx.db());
-}
-
-export async function takeQueuedEmail(
-  ctx: any,
-  id: string,
-): Promise<QueuedEmail | null> {
-  const db = ctx.db();
-  const items = await readEmailQueue(db);
-  const item = items.find((entry) => entry.id === id) ?? null;
-  if (item) {
-    await writeEmailQueue(
-      db,
-      items.filter((entry) => entry.id !== id),
-    );
-  }
-  return item;
-}
-
-// Envia pelo primeiro canal configurado e devolve a nota do resultado
-// (com o canal usado) para a linha de registro que as telas acompanham.
-// Um canal configurado que recusa o envio cai para o próximo canal
-// configurado; sem nenhum canal, a falha diz exatamente o que falta.
-// Quando o e-mail entra na fila do Gmail oficial, a nota começa com
-// "FILA:" e NADA é registrado ainda: o registro acontece quando o
-// processo do Muse envia de verdade e confirma pela rota da fila.
-async function sendPortableEmail(
-  email: PortableEmail,
-  db: any,
-): Promise<string> {
-  const attempts: {
-    channel: string;
-    note: string;
-    run: () => Promise<void>;
-  }[] = [];
-  const brevoKey = process.env.BREVO_API_KEY ?? "";
-  if (brevoKey) {
-    attempts.push({
-      channel: "Brevo",
-      note:
-        "E-mail enviado da conta oficial " +
-        email.from +
-        " para " +
-        email.to +
-        " (canal: Brevo).",
-      run: () => sendBrevo(email, brevoKey),
-    });
-  }
-  const mailjetKey = process.env.MAILJET_API_KEY ?? "";
-  const mailjetSecret = process.env.MAILJET_SECRET_KEY ?? "";
-  if (mailjetKey && mailjetSecret) {
-    attempts.push({
-      channel: "Mailjet",
-      note:
-        "E-mail enviado da conta oficial " +
-        email.from +
-        " para " +
-        email.to +
-        " (canal: Mailjet).",
-      run: () => sendMailjet(email, mailjetKey, mailjetSecret),
-    });
-  }
-  const agentmailKey = process.env.AGENTMAIL_API_KEY ?? "";
-  const agentmailInbox = process.env.AGENTMAIL_INBOX_ID ?? "";
-  if (agentmailKey && agentmailInbox) {
-    attempts.push({
-      channel: "AgentMail",
-      note:
-        "E-mail enviado para " +
-        email.to +
-        " (canal: AgentMail, remetente " +
-        agentmailInbox +
-        ", resposta e cópia para o e-mail oficial " +
-        email.from +
-        ").",
-      run: () => sendAgentMail(email, agentmailKey, agentmailInbox),
-    });
-  }
-  if (
-    process.env.GMAIL_SENDER &&
-    process.env.GMAIL_CLIENT_ID &&
-    process.env.GMAIL_CLIENT_SECRET &&
-    process.env.GMAIL_REFRESH_TOKEN
-  ) {
-    attempts.push({
-      channel: "Gmail oficial",
-      note:
-        "E-mail enviado da conta oficial " +
-        email.from +
-        " para " +
-        email.to +
-        " (canal: Gmail oficial).",
-      run: () => sendGmail(email),
-    });
-  }
-  if (process.env.EMAIL_RELAY_SECRET) {
-    attempts.push({
-      channel: "fila do Gmail oficial",
-      note: "FILA: e-mail na fila de envio pelo Gmail oficial.",
-      run: () => enqueueEmail(db, email),
-    });
-  }
-  const formsubmitAlias = process.env.FORMSUBMIT_ALIAS ?? "";
-  if (formsubmitAlias) {
-    attempts.push({
-      channel: "relay FormSubmit",
-      note:
-        "E-mail enviado para " +
-        email.to +
-        " com cópia do original para o e-mail oficial " +
-        email.from +
-        " (canal: relay FormSubmit; remetente exibido: FormSubmit).",
-      run: () => sendFormSubmitRelay(email, formsubmitAlias),
-    });
-  }
-  if (attempts.length === 0) {
-    throw new Error(
-      "Envio de e-mail não configurado neste site publicado: cadastre BREVO_API_KEY, MAILJET_API_KEY + MAILJET_SECRET_KEY, AGENTMAIL_API_KEY + AGENTMAIL_INBOX_ID, as variáveis GMAIL_* da conta oficial, EMAIL_RELAY_SECRET (fila do Gmail oficial) ou FORMSUBMIT_ALIAS + EMAIL_RELAY_ORIGIN nas variáveis de ambiente e faça redeploy.",
-    );
-  }
-  let lastError: unknown = null;
-  for (const attempt of attempts) {
-    try {
-      await attempt.run();
-      return attempt.note;
-    } catch (err) {
-      lastError = err;
-    }
-  }
-  throw lastError instanceof Error
-    ? lastError
-    : new Error("Não foi possível enviar o e-mail.");
+  throw new Error(errors.join("; fallback: "));
 }
 
 const SOURCE_ROOTS = ["client/src", "server/src", "drizzle"];
@@ -1315,10 +764,10 @@ const SOURCE_FILES = [
   "tsconfig.base.json",
 ];
 const EXCLUDED_DIRS = new Set(["dist", "dist-cvm", ".generated", "node_modules"]);
-const ALLOWED_EXT = /\\.(ts|tsx|css|html|json|sql|md|mjs|webp|woff2|b64)$/;
+const ALLOWED_EXT = /\.(ts|tsx|css|html|json|sql|md|mjs|webp|woff2|b64)$/;
 
 function isAllowedSourcePath(p: string): boolean {
-  if (p.includes("..") || p.startsWith("/") || p.includes("\\\\")) return false;
+  if (p.includes("..") || p.startsWith("/") || p.includes("\\")) return false;
   if (SOURCE_FILES.includes(p)) return true;
   return (
     SOURCE_ROOTS.some((root) => p.startsWith(root + "/")) &&
@@ -1441,7 +890,7 @@ export function createCtx(client: Client, recordAction: RecordAction) {
         let note = "";
         for (let attempt = 0; attempt < 3 && !sent; attempt++) {
           try {
-            note = await sendPortableEmail(email, db);
+            note = await sendPortableEmail(email);
             sent = true;
           } catch (err) {
             note =
@@ -1453,16 +902,11 @@ export function createCtx(client: Client, recordAction: RecordAction) {
             if (note.includes("não configurado")) break;
           }
         }
-        // Na fila do Gmail oficial o registro espera o envio de
-        // verdade: quem confirma pela rota /api/email-relay registra
-        // enviado/falhou na mesma linha.
-        if (!note.startsWith("FILA:")) {
-          await recordAction(
-            email.recordAction,
-            { ...email.recordArgs, sent, note: note.slice(0, 500) },
-            ctx,
-          ).catch(() => undefined);
-        }
+        await recordAction(
+          email.recordAction,
+          { ...email.recordArgs, sent, note: note.slice(0, 500) },
+          ctx,
+        ).catch(() => undefined);
         if (dedupeKey) completedEmailKeys.add(dedupeKey);
         return {
           ok: true,

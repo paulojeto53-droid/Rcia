@@ -34,17 +34,7 @@ Site completo da RCI publicado a partir do projeto do Muse:
    `BLOB_READ_WRITE_TOKEN` e/ou `BLOB_STORE_ID`; é nele que ficam o banco
    e os arquivos enviados.
 3. Cadastre `FILE_URL_SECRET` com um valor longo e aleatório.
-4. Para os e-mails automáticos, cadastre `GMAIL_SENDER` (o e-mail
-   oficial) e UM canal de envio, nesta ordem de prioridade:
-   `BREVO_API_KEY` (Brevo, com o e-mail oficial verificado como
-   remetente), `MAILJET_API_KEY` + `MAILJET_SECRET_KEY` (Mailjet, idem),
-   `AGENTMAIL_API_KEY` + `AGENTMAIL_INBOX_ID` (AgentMail verificado),
-   `GMAIL_CLIENT_ID` + `GMAIL_CLIENT_SECRET` + `GMAIL_REFRESH_TOKEN`
-   (Gmail API da conta oficial), `EMAIL_RELAY_SECRET` (fila de envio
-   pelo Gmail oficial via Muse, rota /api/email-relay) ou
-   `FORMSUBMIT_ALIAS` + `EMAIL_RELAY_ORIGIN` (relay FormSubmit ligado
-   ao e-mail oficial). Sem nenhum canal o site não
-   inventa envio: registra a falha com o motivo, sem usar outra conta.
+4. E-mails: cadastre `GMAIL_SENDER` (e-mail oficial) e `BREVO_API_KEY` (prioridade) ou `RESEND_API_KEY` (reserva), com remetente verificado. Sem canal, a falha é registrada com o motivo.
 5. Deploy. As funções `api/actions.ts` e `api/files.ts` viram as rotas
    `/api/actions` e `/api/files`. Toda a interface chama `/api/actions`.
 
@@ -62,28 +52,14 @@ Site completo da RCI publicado a partir do projeto do Muse:
 
 ## E-mails automáticos
 
-No Muse, quem envia é uma tarefa do agente pelo Gmail oficial. Fora do
-Muse, cada pedido de e-mail carrega uma linha estruturada
-(`RCI_PORTABLE_EMAIL_BASE64`) com remetente, destinatário, assunto, corpo
-e a ação de registro do resultado. O adaptador envia pelo primeiro canal
-configurado — Brevo (`BREVO_API_KEY`), Mailjet (`MAILJET_API_KEY` +
-`MAILJET_SECRET_KEY`), AgentMail (`AGENTMAIL_API_KEY` +
-`AGENTMAIL_INBOX_ID`), Gmail API (`GMAIL_*`, somente se
-`GMAIL_SENDER` for exatamente o e-mail oficial configurado no site),
-fila do Gmail oficial (`EMAIL_RELAY_SECRET`: o e-mail entra numa fila
-no banco e um processo do Muse envia da caixa oficial pelo Gmail
-conectado, confirmando pela rota protegida /api/email-relay) ou relay
-FormSubmit (`FORMSUBMIT_ALIAS` + `EMAIL_RELAY_ORIGIN`) — tenta até 3
-vezes e registra enviado/falhou, com o canal usado, na mesma linha que
-as telas acompanham. Sem nenhum canal configurado, a falha é registrada
-com o motivo, sem inventar envio. No site publicado (rcia.vercel.app) o
-canal ativo é a fila do Gmail oficial: o remetente é o próprio e-mail
-oficial, sem depender dos segredos OAuth `GMAIL_*`. A conta AgentMail
-rci-oficial@agentmail.to já existe (criada com o e-mail oficial, sem
-senha); quando o código de verificação que chegou na caixa oficial for
-confirmado, os envios passam a sair direto pelo AgentMail, sem mudar
-código. O relay FormSubmit foi testado e recusado (403) a partir das
-funções da Vercel, por isso não é o canal ativo.
+Envio direto pela HTTP API do primeiro canal configurado: Brevo
+(`BREVO_API_KEY`, `POST https://api.brevo.com/v3/smtp/email`) e, como
+reserva, Resend (`RESEND_API_KEY`). Remetente `GMAIL_SENDER` (e-mail
+oficial verificado), `replyTo` para a caixa oficial. Sem fila, sem
+rota `/api/email-relay` ativa (responde 410) e sem processo externo:
+cada envio é aguardado (`await`) e o resultado, com canal ou motivo
+da falha, é registrado na mesma linha que as telas acompanham. Sem
+nenhum canal, nenhum envio é inventado.
 
 ## Desenvolvimento local
 
@@ -104,17 +80,4 @@ a rota temporária de semeadura). Este repositório continua sendo o
 código-fonte completo e legível do site; para atualizar o site
 publicado, repita o deploy direto a partir dele.
 
-E-mails automáticos no site publicado: o canal ativo é a fila do Gmail
-oficial (`EMAIL_RELAY_SECRET` na Vercel; um processo do Muse busca a
-fila em `/api/email-relay`, envia da caixa oficial
-rededeconsumointeligenterci@gmail.com pelo Gmail conectado e registra
-o resultado). O remetente é o próprio e-mail oficial, sem os segredos
-OAuth `GMAIL_*`. A conta gratuita AgentMail rci-oficial@agentmail.to já
-foi criada com o e-mail oficial (sem senha) e a chave está nas
-variáveis da Vercel; falta confirmar o código de verificação que
-chegou na caixa oficial — depois disso os envios saem direto pelo
-AgentMail. O relay FormSubmit foi ativado e testado, mas recusa envios
-vindos das funções da Vercel (403), por isso não é o canal ativo.
-Para o remetente ser o e-mail oficial sem o Muse no caminho, cadastre
-uma chave Brevo/Mailjet com o e-mail oficial verificado como remetente
-ou as variáveis `GMAIL_*`, e faça redeploy.
+E-mails automáticos no site publicado: envio direto via HTTP API (Brevo, com Resend como reserva se configurado), remetente oficial (`GMAIL_SENDER`) e replyTo para a caixa oficial. Sem fila nem processo externo no caminho.
